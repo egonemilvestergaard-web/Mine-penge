@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mine penge</title>
+<meta name="claude:search" content="En farverig personlig økonomi-app på dansk i neon-stil med lydeffekter, animationer og menu i bunden. Forsiden viser lønkonto og budgetkonto, og man taster hurtigt køb og indtægter ind, mens mønter flyver ind på eller ud af kontoen. Der er konti, sparemål og en grafside med cirkel-, søjle- og linjediagrammer, som man vælger i indstillinger. Minder om en mørk bankapp eller budget-tracker.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mine penge">
+<meta name="theme-color" content="#06060c"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: natklub-neon møder bankapp, legende men præcis
+   IDEA: et lysskilt for dine penge, hvor mønter flyver ind og ud af kontoen
+   PICTURE: lønkonto- og budgetkonto-kort i glødende farver over to store knapper
+   COLOUR/TYPE: sort #06060c, neon pink, cyan, grøn, gul, violet og orange i gradienter; Outfit
+   LAYOUT: én kolonne som en mobilapp, maks 560px, fast menu i bunden */
+:root{color-scheme:dark;--bg:#06060c;--pan:rgba(255,255,255,.05);--pan2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--ink:#f3f4ff;--mute:#9095b8;--gr:#39ff9f;--pk:#ff3d9a;--cy:#22e8ff;--yl:#ffe14d;--vi:#a97bff;--or:#ff9a3d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.g-gr{color:var(--gr);text-shadow:0 0 18px rgba(57,255,159,.55)}.g-pk{color:var(--pk);text-shadow:0 0 18px rgba(255,61,154,.55)}.g-cy{color:var(--cy);text-shadow:0 0 18px rgba(34,232,255,.5)}.g-yl{color:var(--yl);text-shadow:0 0 18px rgba(255,225,77,.5)}
+.rp{position:relative;overflow:hidden}.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.bgl{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bgl i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.24;animation:drift 16s ease-in-out infinite alternate}
+.bgl i:nth-child(1){background:var(--pk);left:-22vmax;top:-18vmax}
+.bgl i:nth-child(2){background:var(--cy);right:-24vmax;bottom:-8vmax;animation-delay:-8s}
+.bgl i:nth-child(3){background:var(--vi);left:20vmax;top:40vh;width:35vmax;height:35vmax;opacity:.16;animation-delay:-4s}
+.bgl::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(#000,transparent 65%)}
+@keyframes drift{to{transform:translate(7vmax,6vmax) scale(1.15)}}
+.app{max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 104px)}
+.view{display:none;animation:fade .35s ease}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.hd h1{font-size:28px;margin:0;flex:1;font-weight:900;letter-spacing:-.02em;background:linear-gradient(90deg,var(--pk),var(--yl),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mp{display:flex;align-items:center;justify-content:space-between;background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:14px}
+.mp button{width:40px;height:40px;border-radius:50%;font-size:20px;color:var(--mute)}.mp span{font-weight:600;font-size:15px}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--pan);border:1px solid var(--line);display:grid;place-items:center}
+.card{background:linear-gradient(#0d0d18,#0d0d18) padding-box,linear-gradient(135deg,rgba(255,61,154,.45),rgba(34,232,255,.25),rgba(169,123,255,.45)) border-box;border:1px solid transparent;border-radius:22px;padding:18px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 12px;font-weight:700}
+.lbl{font-size:14px;color:var(--mute);font-weight:500}
+.empty{color:var(--mute);font-size:15px;padding:6px 0}.small{font-size:14px;color:var(--mute)}
+</style>
+<div class="bgl"><i></i><i></i><i></i></div>
+<div class="app">
+
+<style>
+.net{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px;border-radius:22px;background:var(--pan);border:1px solid var(--line);margin-bottom:14px}
+.net .big{font-size:clamp(28px,8vw,36px);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.net .io{text-align:right;font-size:14px;line-height:1.6}
+.hacc{display:block;width:100%;text-align:left;border-radius:26px;padding:20px 20px 18px;margin-bottom:12px;color:#fff;position:relative;overflow:hidden;transition:transform .15s}
+.hacc:active{transform:scale(.98)}
+.hacc::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 100% 0%,rgba(255,255,255,.28),transparent 55%);pointer-events:none}
+.hacc .k{font-size:14px;font-weight:600;opacity:.85}.hacc .n{font-size:18px;font-weight:700}
+.hacc .v{font-size:clamp(36px,11vw,50px);font-weight:900;letter-spacing:-.03em;line-height:1.05;margin-top:10px;text-shadow:0 2px 20px rgba(0,0,0,.25)}
+.hacc .chipline{position:absolute;right:18px;top:18px;width:40px;height:30px;border-radius:7px;background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.25))}
+.hacc.lon{background:linear-gradient(135deg,#0fbf7a,#22c7e8 60%,#2a7bff);box-shadow:0 12px 40px -14px #22e8ff}
+.hacc.budget{background:linear-gradient(135deg,#ff3d9a,#a97bff 55%,#5b6cff);box-shadow:0 12px 40px -14px #ff3d9a}
+.hacc.bump{animation:bump .5s}.hacc.shake{animation:shake .45s}
+@keyframes bump{40%{transform:scale(1.05);filter:brightness(1.3)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 10px}
+.bigbtn{height:76px;border-radius:24px;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s}
+.bigbtn:active{transform:scale(.95)}
+.bigbtn.in{background:linear-gradient(135deg,var(--gr),var(--cy));color:#06060c;box-shadow:0 0 30px -4px rgba(57,255,159,.7)}
+.bigbtn.out{background:linear-gradient(135deg,var(--pk),var(--or));color:#fff;box-shadow:0 0 30px -4px rgba(255,61,154,.7)}
+.bigbtn svg{width:24px;height:24px}
+.trb{width:100%;height:48px;border-radius:16px;border:1px solid var(--line);background:var(--pan);font-weight:600;color:var(--cy);margin-bottom:14px}
+.bud .bar{height:10px;border-radius:99px;background:var(--pan2);overflow:hidden;margin:10px 0 8px}
+.bud .bar b{display:block;height:100%;border-radius:99px;transition:width .7s cubic-bezier(.2,.9,.3,1.1)}
+.fm{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}
+</style>
+<section class="view" id="v-hjem">
+  <div class="hd"><h1>Mine penge</h1><button class="ib" id="setBtn" aria-label="Indstillinger"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>
+  <div class="mp"><button data-m="-1" aria-label="Forrige måned">‹</button><span class="mlab"></span><button data-m="1" aria-label="Næste måned">›</button></div>
+  <div class="net" id="net"><div><div class="lbl" id="netL">Overskud</div><div class="big num" id="netV">0 kr.</div></div><div class="io"><div>Ind <b class="num g-gr" id="hIn">0 kr.</b></div><div>Ud <b class="num g-pk" id="hOut">0 kr.</b></div></div></div>
+  <div id="hAccs"></div>
+  <div class="acts">
+    <button class="bigbtn in" data-add="in" id="btnIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Modtaget</button>
+    <button class="bigbtn out" data-add="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>Købt</button>
+  </div>
+  <button class="trb" data-add="tr">⇄ Overfør mellem konti</button>
+  <div class="card bud" id="budCard"></div>
+</section>
+
+<style>
+.srch{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--pan);padding:0 14px;font-size:16px;margin-bottom:12px}
+.dg{font-size:13px;font-weight:600;color:var(--mute);margin:14px 4px 4px;display:flex;justify-content:space-between}
+.tx{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 6px;border-radius:14px}
+.tx:hover{background:var(--pan)}
+.av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:16px;border:1px solid}
+.tx .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx .s{font-size:13px;color:var(--mute)}.tx .a{font-weight:700}
+</style>
+<section class="view" id="v-poster">
+  <div class="hd"><h1>Posteringer</h1></div>
+  <div class="mp"><button data-m="-1" aria-label="Forrige måned">‹</button><span class="mlab"></span><button data-m="1" aria-label="Næste måned">›</button></div>
+  <input class="srch" id="q" type="search" placeholder="Søg fx 365 eller mad" aria-label="Søg">
+  <div id="pList"></div>
+</section>
+
+<style>
+.acc{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:20px;background:var(--pan);border:1px solid var(--line);margin-bottom:10px}
+.acc .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-weight:800;border:1px solid}
+.addbtn{width:100%;height:52px;border-radius:16px;border:1px dashed rgba(34,232,255,.5);color:var(--cy);font-weight:700;margin-top:4px}
+.tot{text-align:center;padding:14px 0 20px}.tot .big{font-size:clamp(38px,11vw,54px);font-weight:900;letter-spacing:-.02em}
+</style>
+<section class="view" id="v-konti">
+  <div class="hd"><h1>Konti</h1></div>
+  <div class="tot"><div class="lbl">Samlet formue</div><div class="big num g-cy" id="kTot">0 kr.</div><div class="small">Tryk på en konto for at rette saldoen</div></div>
+  <div id="kList"></div>
+  <button class="addbtn" id="newAcc">+ Ny konto</button>
+</section>
+
+<style>
+.goal{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:22px;background:var(--pan);border:1px solid var(--line);margin-bottom:12px}
+.goal svg{width:72px;height:72px;transform:rotate(-90deg)}
+.goal .r{position:relative}.goal .r span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:15px}
+.goal h3{margin:0;font-size:18px}.goal .gb{display:flex;gap:8px;margin-top:10px}
+.pill{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--pan2);font-weight:600;font-size:14px}
+.pill.y{background:var(--yl);color:#06060c;border:0;box-shadow:0 0 18px -4px var(--yl)}
+.goal.done{box-shadow:0 0 30px -8px var(--yl);border-color:rgba(255,225,77,.5)}
+</style>
+<section class="view" id="v-maal">
+  <div class="hd"><h1>Sparemål</h1></div>
+  <div id="gList"></div>
+  <button class="addbtn" id="newGoal" style="border-color:rgba(255,225,77,.5);color:var(--yl)">+ Nyt sparemål</button>
+</section>
+
+<style>
+.ctype{display:grid;grid-template-columns:repeat(3,1fr);background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:14px}
+.ctype button{height:42px;border-radius:12px;font-weight:700;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px}
+.ctype button[aria-pressed=true]{background:linear-gradient(135deg,var(--pk),var(--vi));color:#fff;box-shadow:0 0 16px -4px var(--pk)}
+.ctype svg{width:18px;height:18px}
+.fig{position:relative;height:200px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dn{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.dn svg{width:150px;height:150px;animation:spin .8s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes spin{from{transform:rotate(-120deg) scale(.6);opacity:0}}
+.lg{display:grid;gap:8px;font-size:14px}.lg div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}.lg i{width:10px;height:10px;border-radius:50%}
+@media(max-width:400px){.dn{grid-template-columns:minmax(0,1fr)}.dn svg{margin:auto}}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin-bottom:12px}
+.cr .n{display:flex;gap:8px;align-items:center;font-weight:600}.cr i{width:10px;height:10px;border-radius:50%}
+.cr .bar{grid-column:1/-1;height:10px;border-radius:99px;background:var(--pan2);overflow:hidden}.cr .bar b{display:block;height:100%;border-radius:99px;animation:wgrow .7s cubic-bezier(.2,.9,.3,1.1) backwards}
+.cr .lp{grid-column:1/-1;height:16px;position:relative}.cr .lp::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--pan2)}
+.cr .lp b{position:absolute;left:0;top:7px;height:2px;animation:wgrow .7s backwards}.cr .lp b::after{content:"";position:absolute;right:-7px;top:-6px;width:14px;height:14px;border-radius:50%;background:inherit;box-shadow:0 0 10px currentColor}
+@keyframes wgrow{from{width:0}}
+.gb rect{transform-box:fill-box;transform-origin:bottom;animation:hgrow .6s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes hgrow{from{transform:scaleY(0)}}
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.ar{animation:afade 1.2s ease backwards}@keyframes afade{from{opacity:0}}
+.kp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kp3 div{background:var(--pan2);border-radius:16px;padding:12px}.kp3 b{display:block;font-size:18px;margin-top:2px}
+</style>
+<section class="view" id="v-stats">
+  <div class="hd"><h1>Grafer</h1></div>
+  <div class="ctype" id="ctype" role="group" aria-label="Diagramtype">
+    <button data-ct="donut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 5"/></svg>Cirkel</button>
+    <button data-ct="bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Søjler</button>
+    <button data-ct="line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 17l6-6 4 4 8-8"/></svg>Linje</button>
+  </div>
+  <div class="mp"><button data-m="-1" aria-label="Forrige måned">‹</button><span class="mlab"></span><button data-m="1" aria-label="Næste måned">›</button></div>
+  <div class="card"><div class="kp3" id="sKey"></div><p class="small" id="sCmp" style="margin:12px 0 0"></p></div>
+  <div class="card"><h2>Hvor gik pengene hen?</h2><div id="cOut"></div></div>
+  <div class="card"><h2 id="dTitle">Forbrug gennem måneden</h2><div id="cDay"></div></div>
+  <div class="card"><h2>Ind og ud de sidste 6 måneder</h2><div id="cTrend"></div></div>
+  <div class="card"><h2>Hvor kom pengene fra?</h2><div id="cIn"></div></div>
+</section>
+</div>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:rgba(8,8,16,.8);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.nav button{display:grid;justify-items:center;gap:3px;padding:6px 0;font-size:12px;font-weight:600;color:var(--mute);border-radius:14px;transition:color .2s,transform .2s}
+.nav svg{width:24px;height:24px}
+.nav button[aria-current=page]{color:var(--cy);transform:translateY(-2px)}.nav button[aria-current=page] svg{filter:drop-shadow(0 0 7px var(--cy))}
+</style>
+<nav class="nav" aria-label="Menu"><div>
+  <button data-go="hjem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hjem</button>
+  <button data-go="poster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Poster</button>
+  <button data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg>Grafer</button>
+  <button data-go="konti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Konti</button>
+  <button data-go="maal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Mål</button>
+</div></nav>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.pane{width:min(560px,100%);max-height:94vh;overflow:auto;background:#0e0e1a;border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);animation:up .3s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--pan);border-radius:14px;padding:4px;margin-bottom:6px}
+.seg button{height:40px;border-radius:11px;font-weight:700;color:var(--mute);transition:.2s}
+.seg button[aria-pressed=true][data-t=out]{background:linear-gradient(135deg,var(--pk),var(--or));color:#fff}
+.seg button[aria-pressed=true][data-t=in]{background:linear-gradient(135deg,var(--gr),var(--cy));color:#06060c}
+.seg button[aria-pressed=true][data-t=tr]{background:linear-gradient(135deg,var(--cy),var(--vi));color:#06060c}
+.disp{text-align:center;font-size:clamp(48px,14vw,64px);font-weight:900;letter-spacing:-.03em;padding:2px 0 6px}
+.disp small{font-size:22px;color:var(--mute);font-weight:600}
+.disp.tick{animation:tick .15s}@keyframes tick{50%{transform:scale(1.06)}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px;scrollbar-width:none}
+.chip{flex:none;height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px;transition:.15s}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed=true]{color:#06060c;border-color:transparent;transform:scale(1.04)}
+.acs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.acs .small{margin-right:2px}
+.acs .chip{height:34px;font-size:13px}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.keys button{height:56px;border-radius:16px;background:var(--pan);font-size:25px;font-weight:600;transition:transform .08s}
+.keys button:active{transform:scale(.93)}
+.more{display:block;margin:0 auto 10px;color:var(--cy);font-weight:600;font-size:14px;height:32px}
+.meta{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}.meta.on{display:grid}.meta .w{grid-column:1/-1}
+.f{height:46px;border-radius:13px;border:1px solid var(--line);background:var(--pan);padding:0 12px;font-size:16px;width:100%}
+select.f{appearance:none}option{background:#0e0e1a}
+.save{width:100%;height:58px;border-radius:18px;font-size:18px;font-weight:800;color:#06060c;background:linear-gradient(135deg,var(--cy),var(--vi));box-shadow:0 0 26px -6px var(--cy)}
+.save.out{background:linear-gradient(135deg,var(--pk),var(--or));color:#fff;box-shadow:0 0 26px -6px var(--pk)}.save.in{background:linear-gradient(135deg,var(--gr),var(--cy));box-shadow:0 0 26px -6px var(--gr)}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;height:46px;border-radius:14px;border:1px solid var(--line);font-weight:700}
+.del{color:var(--pk)}
+.fl{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:12px}
+.err{color:var(--pk);font-size:14px;min-height:18px;text-align:center}
+.tog{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:600}
+.sw{width:54px;height:32px;border-radius:99px;background:var(--pan2);position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true]{background:var(--gr);box-shadow:0 0 14px -2px var(--gr)}.sw[aria-checked=true]::after{transform:translateX(22px)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,30px);opacity:0;pointer-events:none;background:#15152a;border:1px solid var(--line);border-radius:16px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;transition:.3s;z-index:20;max-width:92vw;box-shadow:0 0 30px -10px var(--cy)}
+.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}.toast button{background:var(--cy);color:#06060c;border-radius:10px;height:34px;padding:0 12px;font-weight:800}
+.coin{position:fixed;left:0;top:0;z-index:30;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#7a5200;background:radial-gradient(circle at 35% 30%,#fff6b0,#ffd43b 45%,#e0a200);box-shadow:0 0 14px rgba(255,212,59,.8),inset 0 -2px 0 rgba(0,0,0,.2);pointer-events:none}
+.flt{position:fixed;z-index:31;font-weight:900;font-size:22px;pointer-events:none;transform:translate(-50%,-50%)}
+</style>
+<div class="sheet" id="sAdd"><div class="pane" role="dialog" aria-label="Ny postering">
+  <div class="grab"></div>
+  <div class="seg" id="seg"><button data-t="out">Købt</button><button data-t="in">Modtaget</button><button data-t="tr">Overfør</button></div>
+  <div class="disp num" id="disp">0 <small>kr.</small></div>
+  <div class="chips" id="chips"></div>
+  <div class="acs" id="acs"></div>
+  <div class="keys" id="keys"></div>
+  <button class="more" id="moreBtn">+ Note og dato</button>
+  <div class="meta" id="meta"><input class="f w" id="mNote" placeholder="Note (fx 365, frokost)" maxlength="60" aria-label="Note"><input class="f w" id="mDate" type="date" aria-label="Dato"></div>
+  <div class="err" id="err"></div>
+  <button class="save" id="saveTx">Tilføj</button>
+  <div class="row"><button id="cancelTx">Annuller</button><button class="del" id="delTx" hidden>Slet</button></div>
+</div></div>
+<div class="sheet" id="sForm"><div class="pane" role="dialog" aria-label="Rediger"><div class="grab"></div><div id="formBody"></div></div></div>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>Fortryd</button></div>
+
+<script>
+{
+const CATS={out:[['mad','Mad','#ff9a3d'],['transport','Transport','#22e8ff'],['toj','Tøj','#a97bff'],['fritid','Fritid','#ffe14d'],['abon','Abonnementer','#ff3d9a'],['traening','Træning','#39ff9f'],['andet','Andet','#a8adc8']],in:[['lon','Løn','#39ff9f'],['su','SU','#22e8ff'],['salg','Salg','#ffe14d'],['gave','Gave','#a97bff'],['andetin','Andet','#a8adc8']]};
+const CM={};for(const k in CATS)for(const c of CATS[k])CM[c[0]]=c;const cOf=k=>CM[k]||['','Andet','#a8adc8'];
+const KINDS={lon:['Lønkonto','#39ff9f'],opsp:['Opsparing','#ffe14d'],budget:['Budgetkonto','#ff3d9a'],andet:['Andet','#a97bff']};
+const $=id=>document.getElementById(id);const $$=s=>document.querySelectorAll(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{const r=Math.round(n*100)/100;return new Intl.NumberFormat('da-DK',{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2}).format(r)+' kr.'};
+const fk=n=>Math.abs(n)>=10000?Math.round(n/1000)+'k':Math.round(n)+'';
+const sg=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
+const pad=n=>String(n).padStart(2,'0');const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pn=s=>parseFloat(String(s||'').replace(/\s/g,'').replace(/\./g,'').replace(',','.'));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const MN=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const S={tx:LS.get('mp_tx',[]),acc:LS.get('mp_acc',[]),goals:LS.get('mp_goals',[])};
+let cfg=Object.assign({budget:0,sound:true,anim:true,chart:'donut',last:{}},LS.get('mp_cfg',{}));
+let db=null,Y=new Date().getFullYear(),M=new Date().getMonth(),view='hjem',lastDel=null,tT=0;const shown={};
+
+/* ---- lyd ---- */
+let ac;function tone(seq){if(!cfg.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t0=ac.currentTime+.01;
+ for(const[f,d,st,ty='sine',v=.12]of seq){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t0+st);g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(v,t0+st+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+st+d);o.connect(g).connect(ac.destination);o.start(t0+st);o.stop(t0+st+d+.03)}}catch(e){}}
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const SFX={tap:()=>tone([[1200,.04,0,'triangle',.04]]),nav:()=>tone([[700,.06,0,'sine',.06],[1050,.08,.04,'sine',.05]]),
+ coin:i=>tone([[1800+i*90,.07,0,'triangle',.05],[2400+i*90,.09,.03,'sine',.04]]),
+ in:()=>{tone([[784,.1,0,'triangle'],[1047,.1,.07,'triangle'],[1319,.12,.14,'triangle'],[2093,.35,.21,'sine',.1]]);buzz([20,30,20])},
+ out:()=>{tone([[620,.08,0,'square',.05],[466,.1,.07,'square',.05],[311,.22,.14,'square',.045]]);buzz(30)},
+ tr:()=>tone([[523,.1,0],[784,.1,.08],[659,.2,.16]]),del:()=>tone([[260,.25,0,'sawtooth',.05]]),
+ goal:()=>tone([[523,.1,0,'triangle'],[659,.1,.1,'triangle'],[784,.1,.2,'triangle'],[1047,.4,.3,'sine',.12]])};
+
+/* ---- data ---- */
+const strip=o=>{const c={...o};delete c.id;return c};
+function cache(){LS.set('mp_tx',S.tx);LS.set('mp_acc',S.acc);LS.set('mp_goals',S.goals);LS.set('mp_cfg',cfg)}
+function put(col,o){const a=S[col],i=a.findIndex(x=>x.id===o.id);if(i>-1)a[i]=o;else a.push(o);cache();renderAll();if(db)db.collection(col).doc(o.id).set(strip(o)).catch(()=>toast('Gemt på denne enhed – ikke online'))}
+function remove(col,id){S[col]=S[col].filter(x=>x.id!==id);cache();renderAll();if(db)db.collection(col).doc(id).delete().catch(()=>{})}
+function saveCfg(){cache();renderAll();if(db)db.doc('cfg/main').set(cfg).catch(()=>{})}
+function toast(m,undo){$('tMsg').textContent=m;$('tBtn').hidden=!undo;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),undo?5500:2200)}
+
+/* ---- beregning ---- */
+const mkey=(y,m)=>y+'-'+pad(m+1);
+const inMonth=(y,m)=>S.tx.filter(t=>t.date&&t.date.startsWith(mkey(y,m)));
+const sums=l=>{let i=0,o=0;for(const t of l){if(t.type==='in')i+=t.amt;else if(t.type==='out')o+=t.amt}return{i,o}};
+const accsSorted=()=>[...S.acc].sort((a,b)=>(a.order||0)-(b.order||0)||(a.ts||0)-(b.ts||0));
+const defAcc=()=>(accsSorted().find(a=>a.kind==='lon')||accsSorted()[0]||{}).id;
+function bal(a){const first=defAcc();let b=+a.base||0;for(const t of S.tx){if((t.ts||0)<=(a.baseAt||0))continue;const ac=t.acct||first;if(t.type==='in'&&ac===a.id)b+=t.amt;if(t.type==='out'&&ac===a.id)b-=t.amt;if(t.type==='tr'){if(t.acct===a.id)b-=t.amt;if(t.to===a.id)b+=t.amt}}return b}
+const total=()=>S.acc.reduce((s,a)=>s+bal(a),0);
+function countTo(el,from,to){if(RM||!cfg.anim||from===to){el.textContent=fmt(to);return}const t0=performance.now(),d=800;const st=n=>{const p=Math.min((n-t0)/d,1),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(st);else el.textContent=fmt(to)};requestAnimationFrame(st)}
+
+/* ---- render ---- */
+function txRow(t){const tr=t.type==='tr';const c=tr?['','Overførsel','#22e8ff']:cOf(t.cat);const an=id=>(S.acc.find(a=>a.id===id)||{}).name||'?';
+ const sub=tr?esc(an(t.acct))+' → '+esc(an(t.to)):esc(c[1]);const col=t.type==='in'?'g-gr':t.type==='out'?'g-pk':'g-cy';
+ return `<button class="tx" data-tx="${esc(t.id)}"><span class="av" style="color:${c[2]};border-color:${c[2]}55;background:${c[2]}18">${tr?'⇄':esc(c[1][0])}</span><span><div class="t">${esc(t.note||c[1])}</div><div class="s">${sub}</div></span><span class="a num ${col}">${t.type==='in'?'+':t.type==='out'?'−':''}${fmt(t.amt)}</span></button>`}
+const sortTx=l=>[...l].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+
+function renderAll(){
+ const lab=MN[M][0].toUpperCase()+MN[M].slice(1)+' '+Y;$$('.mlab').forEach(e=>e.textContent=lab);
+ const mt=inMonth(Y,M),{i,o}=sums(mt),net=i-o,now=new Date(),isNow=Y===now.getFullYear()&&M===now.getMonth(),dim=new Date(Y,M+1,0).getDate();
+ /* hjem */
+ $('netL').textContent=(net<0?'Underskud':'Overskud')+' i '+MN[M];$('netV').textContent=sg(net);$('netV').className='big num '+(net<0?'g-pk':'g-gr');
+ $('hIn').textContent=fmt(i);$('hOut').textContent=fmt(o);
+ const ha=accsSorted().filter(a=>a.kind==='lon'||a.kind==='budget');
+ if(ha.length){const cur=[...$('hAccs').children].map(e=>e.dataset.acc).join();const want=ha.map(a=>a.id).join();
+  if(cur!==want)$('hAccs').innerHTML=ha.map(a=>`<button class="hacc ${a.kind}" data-acc="${esc(a.id)}" id="ha-${esc(a.id)}"><span class="chipline"></span><div class="k">${KINDS[a.kind][0]}</div><div class="n">${esc(a.name)}</div><div class="v num">${fmt(shown[a.id]??bal(a))}</div></button>`).join('');
+  for(const a of ha){const el=$('ha-'+a.id).querySelector('.v'),nb=bal(a);const n=el.parentNode.querySelector('.n');n.textContent=a.name;countTo(el,shown[a.id]??nb,nb);shown[a.id]=nb}}
+ else $('hAccs').innerHTML=`<div class="card" style="text-align:center"><p class="small" style="margin-top:0">Opret dine konti, så kan du se din saldo her.</p><button class="save rp" id="seedAcc">Opret lønkonto, budgetkonto og opsparing</button></div>`;
+ const b=+cfg.budget||0;
+ if(b){const p=o/b*100,r=b-o,dl=dim-now.getDate()+1,col=p>100?'var(--pk)':p>80?'var(--or)':'var(--gr)';
+  $('budCard').innerHTML=`<div style="display:flex;justify-content:space-between"><b>Månedsbudget</b><span class="num">${fmt(o)} af ${fmt(b)}</span></div><div class="bar"><b style="width:${Math.min(p,100)}%;background:linear-gradient(90deg,var(--cy),${col});box-shadow:0 0 12px ${col}"></b></div><div class="small">${r<0?`Du er ${fmt(-r)} over budgettet.`:isNow?`${fmt(r)} tilbage · ca. ${fmt(Math.floor(r/dl))} om dagen resten af måneden`:`${fmt(r)} tilbage af budgettet`}</div>`}
+ else $('budCard').innerHTML=`<button class="fm" id="budSet"><span><b style="font-size:17px">Sæt et månedsbudget</b><br><span class="small">Så kan du se, hvor meget du må bruge om dagen</span></span><span class="g-cy">›</span></button>`;
+ /* poster */
+ const q=$('q').value.trim().toLowerCase();const lt=sortTx(mt.filter(t=>!q||(t.note||'').toLowerCase().includes(q)||(t.type==='tr'?'overførsel':cOf(t.cat)[1]).toLowerCase().includes(q)));
+ const g={};lt.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));
+ $('pList').innerHTML=lt.length?Object.keys(g).map(d=>{const s=g[d].reduce((a,t)=>a+(t.type==='in'?t.amt:t.type==='out'?-t.amt:0),0);return `<div class="dg"><span>${new Date(d+'T12:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})}</span><span class="num">${sg(s)}</span></div>`+g[d].map(txRow).join('')}).join(''):`<div class="empty">${q?'Intet matcher din søgning.':'Ingen posteringer i '+MN[M]+'.'}</div>`;
+ /* konti */
+ $('kTot').textContent=fmt(total());const ac=accsSorted();
+ $('kList').innerHTML=ac.length?ac.map(a=>{const k=KINDS[a.kind]||KINDS.andet;const v=bal(a);return `<button class="acc" data-acc="${esc(a.id)}"><span class="ic" style="color:${k[1]};border-color:${k[1]}55;background:${k[1]}18">${esc((a.name||'?')[0])}</span><span><b style="font-size:17px">${esc(a.name)}</b><div class="small">${k[0]}</div></span><b class="num" style="font-size:19px;color:${v<0?'var(--pk)':k[1]};text-shadow:0 0 14px ${k[1]}66">${fmt(v)}</b></button>`}).join(''):`<div class="card empty" style="text-align:center">Ingen konti endnu. Tryk "+ Ny konto".</div>`;
+ /* mål */
+ $('gList').innerHTML=S.goals.length?[...S.goals].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(gl=>{const p=gl.target?Math.min(gl.saved/gl.target*100,100):0,done=p>=100;return `<div class="goal${done?' done':''}"><div class="r"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#ffe14d" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${p} 100" style="filter:drop-shadow(0 0 3px #ffe14d)"/></svg><span>${Math.round(p)}%</span></div><div><h3>${esc(gl.name)}</h3><div class="small num">${fmt(gl.saved)} af ${fmt(gl.target)}${done?' · Nået!':` · ${fmt(gl.target-gl.saved)} mangler`}</div><div class="gb"><button class="pill y" data-gadd="${esc(gl.id)}">+ Læg til</button><button class="pill" data-gedit="${esc(gl.id)}">Ret</button></div></div></div>`}).join(''):'<div class="card empty">Ingen sparemål endnu. Spar op til fx kørekort, en rejse eller nyt tøj.</div>';
+ if(view==='stats')charts();
+}
+
+/* ---- grafer ---- */
+const PAL=['#ff3d9a','#22e8ff','#ffe14d','#39ff9f','#a97bff','#ff9a3d','#5b8cff','#a8adc8'];
+function catItems(type,mt){const bc={};mt.filter(t=>t.type===type).forEach(t=>bc[t.cat]=(bc[t.cat]||0)+t.amt);return Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({n:cOf(k)[1],v,c:cOf(k)[2]}))}
+function donut(el,items,center){const tot=items.reduce((s,x)=>s+x.v,0);if(!tot){el.innerHTML='<div class="empty">Intet endnu i denne måned.</div>';return}
+ let a=0;const segs=items.map(it=>{const p=it.v/tot*100,d=Math.max(p-(items.length>1?.8:0),.2);const s=`<circle r="40" cx="60" cy="60" fill="none" stroke="${it.c}" stroke-width="15" pathLength="100" stroke-dasharray="${d} ${100-d}" stroke-dashoffset="${-a}" style="filter:drop-shadow(0 0 4px ${it.c})"><title>${esc(it.n)}: ${fmt(it.v)}</title></circle>`;a+=p;return s}).join('');
+ el.innerHTML=`<div class="dn"><svg viewBox="0 0 120 120" role="img" aria-label="Cirkeldiagram"><g transform="rotate(-90 60 60)">${segs}</g><text x="60" y="56" text-anchor="middle" fill="#9095b8" font-size="9" font-family="Outfit">${esc(center)}</text><text x="60" y="71" text-anchor="middle" fill="#f3f4ff" font-size="13" font-weight="800" font-family="Outfit">${esc(fk(tot))} kr.</text></svg><div class="lg">${items.map(it=>`<div><i style="background:${it.c};box-shadow:0 0 8px ${it.c}"></i><span>${esc(it.n)} <span class="small">${Math.round(it.v/tot*100)}%</span></span><b class="num">${fmt(it.v)}</b></div>`).join('')}</div></div>`}
+function hbars(el,items,lolli){const tot=items.reduce((s,x)=>s+x.v,0),m=items[0]?.v||1;if(!tot){el.innerHTML='<div class="empty">Intet endnu i denne måned.</div>';return}
+ el.innerHTML=items.map((it,k)=>`<div class="cr"><span class="n"><i style="background:${it.c};box-shadow:0 0 8px ${it.c}"></i>${esc(it.n)} <span class="small">${Math.round(it.v/tot*100)}%</span></span><b class="num">${fmt(it.v)}</b>${lolli?`<div class="lp"><b style="width:calc(${it.v/m*100}% - 7px);background:${it.c};color:${it.c};animation-delay:${k*.06}s"></b></div>`:`<div class="bar"><b style="width:${it.v/m*100}%;background:linear-gradient(90deg,${it.c}88,${it.c});box-shadow:0 0 10px ${it.c};animation-delay:${k*.06}s"></b></div>`}</div>`).join('')}
+function fig(el,draw){el.innerHTML='<div class="fig"><svg></svg></div>';const s=el.querySelector('svg');const W=s.clientWidth||320,H=s.clientHeight||200;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=draw(W,H)}
+const GR=(id,a,b,v)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const lbl=(x,y,t,anc='middle')=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="#9095b8" font-size="12" font-family="Outfit">${esc(t)}</text>`;
+function lineSvg(W,H,series,labels,extra=''){const L=8,R=8,T=12,B=24,mx=Math.max(1,...series.flatMap(s=>s.d));const n=labels.length,x=k=>L+(n<2?0:k*(W-L-R)/(n-1)),y=v=>T+(H-T-B)*(1-v/mx);
+ let o=`<defs>${series.map((s,k)=>GR('lg'+k,s.c,s.c+'00',1)).join('')}</defs>`;
+ for(let g=0;g<4;g++){const yy=T+(H-T-B)*g/3;o+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.06)"/>`}
+ o+=extra?extra(y):'';
+ series.forEach((s,k)=>{const pts=s.d.map((v,j)=>`${x(j).toFixed(1)},${y(v).toFixed(1)}`);o+=`<path class="ar" d="M${pts[0]} L${pts.join(' L')} L${x(n-1)},${H-B} L${x(0)},${H-B}Z" fill="url(#lg${k})" opacity=".35"/><path class="dr" pathLength="1" d="M${pts.join(' L')}" fill="none" stroke="${s.c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${s.c})"/>`;
+  if(n<=12)s.d.forEach((v,j)=>o+=`<circle cx="${x(j)}" cy="${y(v)}" r="4" fill="#0d0d18" stroke="${s.c}" stroke-width="2.5"><title>${esc(labels[j])}: ${fmt(v)}</title></circle>`)});
+ labels.forEach((t,j)=>{if(t)o+=lbl(x(j),H-6,t,j===0?'start':j===n-1?'end':'middle')});return o}
+function barSvg(W,H,series,labels){const L=4,R=4,T=12,B=24,mx=Math.max(1,...series.flatMap(s=>s.d)),n=labels.length,gw=(W-L-R)/n,bw=Math.max(2,Math.min(28,(gw*.75)/series.length));
+ let o=`<defs>${series.map((s,k)=>GR('bg'+k,s.c,s.c2||s.c,1)).join('')}</defs><g class="gb">`;
+ series.forEach((s,k)=>s.d.forEach((v,j)=>{const h=Math.max((H-T-B)*v/mx,v?3:1.5),x0=L+j*gw+(gw-bw*series.length)/2+k*bw;o+=`<rect x="${x0.toFixed(1)}" y="${(H-B-h).toFixed(1)}" width="${(bw-(series.length>1?2:1)).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${v?`url(#bg${k})`:'rgba(255,255,255,.08)'}" style="animation-delay:${(j*.02+k*.05).toFixed(2)}s;${v?`filter:drop-shadow(0 0 4px ${s.c})`:''}"><title>${esc(labels[j]||j+1)}: ${fmt(v)}</title></rect>`}));
+ o+='</g>';labels.forEach((t,j)=>{if(t)o+=lbl(L+j*gw+gw/2,H-6,t)});return o}
+function charts(){const ct=cfg.chart;$$('#ctype button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ct===ct));
+ const mt=inMonth(Y,M),{i,o}=sums(mt),net=i-o,now=new Date(),isNow=Y===now.getFullYear()&&M===now.getMonth(),dim=new Date(Y,M+1,0).getDate(),days=isNow?now.getDate():dim;
+ const pm=M?M-1:11,py=M?Y:Y-1,ps=sums(inMonth(py,pm));
+ $('sKey').innerHTML=`<div><span class="small">Ud pr. dag</span><b class="num g-pk">${fmt(Math.round(o/days))}</b></div><div><span class="small">Posteringer</span><b>${mt.length}</b></div><div><span class="small">Sparet</span><b class="num ${net<0?'g-pk':'g-gr'}">${i?Math.round(net/i*100):0}%</b></div>`;
+ $('sCmp').textContent=ps.o?`Du har brugt ${Math.abs(Math.round((o-ps.o)/ps.o*100))}% ${o>ps.o?'mere':'mindre'} end i ${MN[pm]} (${fmt(ps.o)}).`:`Ingen udgifter i ${MN[pm]} at sammenligne med.`;
+ const io=catItems('out',mt),ii=catItems('in',mt);
+ if(ct==='donut'){donut($('cOut'),io,'Brugt');donut($('cIn'),ii,'Fået')}else{hbars($('cOut'),io,ct==='line');hbars($('cIn'),ii,ct==='line')}
+ const per=Array(dim).fill(0);mt.filter(t=>t.type==='out').forEach(t=>per[+t.date.slice(8)-1]+=t.amt);
+ const narrow=$('cDay').clientWidth<420,dl=per.map((_,k)=>k===0||k===dim-1||k===Math.floor(dim/2)||(!narrow&&(k+1)%5===0&&k<dim-3)?String(k+1):'');
+ if(ct==='donut'){$('dTitle').textContent='Forbrug pr. uge';const wk=[0,0,0,0,0];per.forEach((v,k)=>wk[Math.min(4,Math.floor(k/7))]+=v);donut($('cDay'),wk.map((v,k)=>({n:k<4?`${k*7+1}.–${k*7+7}.`:`${29}.–${dim}.`,v,c:PAL[k]})).filter(x=>x.v),'Ugeforbrug')}
+ else if(ct==='bar'){$('dTitle').textContent='Forbrug pr. dag';fig($('cDay'),(W,H)=>barSvg(W,H,[{d:per,c:'#ff3d9a',c2:'#ff9a3d'}],dl))}
+ else{$('dTitle').textContent='Samlet forbrug gennem måneden';let c=0;const cum=per.map(v=>c+=v),b=+cfg.budget||0;const last=isNow?now.getDate():dim;
+  fig($('cDay'),(W,H)=>lineSvg(W,H,[{d:cum.slice(0,last).concat(Array(dim-last).fill(null)).map(v=>v??cum[last-1]),c:'#ff3d9a'}],dl,b?(y=>{const yy=Math.max(12,y(b));return `<line x1="8" x2="${W-8}" y1="${yy}" y2="${yy}" stroke="#ffe14d" stroke-dasharray="6 5" stroke-width="1.5"/>`+lbl(W-10,yy-6,'Budget','end')}):''))}
+ const ms=[],ins=[],outs=[];for(let k=5;k>=0;k--){let m=M-k,y=Y;while(m<0){m+=12;y--}const s=sums(inMonth(y,m));ms.push(MN[m].slice(0,3));ins.push(s.i);outs.push(s.o)}
+ if(ct==='donut')donut($('cTrend'),[{n:'Ind (6 mdr.)',v:ins.reduce((a,b)=>a+b,0),c:'#39ff9f'},{n:'Ud (6 mdr.)',v:outs.reduce((a,b)=>a+b,0),c:'#ff3d9a'}].filter(x=>x.v),'6 måneder');
+ else{const se=[{d:ins,c:'#39ff9f',c2:'#22e8ff'},{d:outs,c:'#ff3d9a',c2:'#ff9a3d'}];fig($('cTrend'),(W,H)=>ct==='bar'?barSvg(W,H,se,ms):lineSvg(W,H,se,ms));$('cTrend').insertAdjacentHTML('beforeend','<div class="lg" style="grid-auto-flow:column;justify-content:start;gap:16px;margin-top:8px"><div><i style="background:#39ff9f"></i><span>Ind</span></div><div><i style="background:#ff3d9a"></i><span>Ud</span></div></div>')}
+}
+$('ctype').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.chart=b.dataset.ct;SFX.tap();saveCfg()});
+let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(view==='stats')charts()},200)});
+
+/* ---- navigation ---- */
+function go(v,silent){if(!$('v-'+v))v='hjem';view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('.nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(!silent){SFX.nav();window.scrollTo(0,0)}if(v==='stats')requestAnimationFrame(charts);try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)||'hjem',true));
+
+/* ---- mønt-effekt ---- */
+function center(el){const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
+function coins(kind,acctId,amt){if(RM||!cfg.anim)return;const tgt=$('ha-'+acctId)||$('net');if(!tgt||view!=='hjem')return;
+ const[tx,ty]=center(tgt),n=Math.min(14,6+Math.floor(Math.log10(amt+1)*2));
+ for(let k=0;k<n;k++){const c=document.createElement('div');c.className='coin';c.textContent='kr';document.body.appendChild(c);
+  const sx=kind==='in'?innerWidth*(.2+Math.random()*.6):tx+(Math.random()-.5)*80,sy=kind==='in'?-30:ty;
+  const ex=kind==='in'?tx+(Math.random()-.5)*60:sx+(Math.random()-.5)*innerWidth*.9,ey=kind==='in'?ty:(Math.random()<.5?-40:innerHeight+40);
+  const mx=(sx+ex)/2+(Math.random()-.5)*120,my=Math.min(sy,ey)-60-Math.random()*90;
+  const an=c.animate([{transform:`translate(${sx}px,${sy}px) scale(.4) rotate(0)`,opacity:0},{transform:`translate(${sx}px,${sy}px) scale(1)`,opacity:1,offset:.08},{transform:`translate(${mx}px,${my}px) scale(1.1) rotate(200deg)`,opacity:1,offset:.5},{transform:`translate(${ex}px,${ey}px) scale(${kind==='in'?.5:.8}) rotate(400deg)`,opacity:kind==='in'?.9:0}],{duration:850+Math.random()*250,delay:k*55,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'backwards'});
+  an.onfinish=()=>{c.remove();if(kind==='in'){SFX.coin(k%5)}};}
+ setTimeout(()=>{tgt.classList.remove('bump','shake');void tgt.offsetWidth;tgt.classList.add(kind==='in'?'bump':'shake')},kind==='in'?900:150);
+ const f=document.createElement('div');f.className='flt '+(kind==='in'?'g-gr':'g-pk');f.textContent=(kind==='in'?'+':'−')+fmt(amt);document.body.appendChild(f);
+ f.animate([{left:tx+'px',top:ty+'px',opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.15)',offset:.25},{left:tx+'px',top:(ty-70)+'px',opacity:0,transform:'translate(-50%,-50%) scale(1)'}],{duration:1500,delay:kind==='in'?700:100,easing:'ease-out',fill:'backwards'}).onfinish=()=>f.remove()}
+
+/* ---- indtastning ---- */
+let A={type:'out',kp:'',cat:'mad',id:null,acct:null};
+const KEYS=['1','2','3','4','5','6','7','8','9',',','0','⌫'];
+$('keys').innerHTML=KEYS.map(k=>`<button data-k="${k}" aria-label="${k==='⌫'?'Slet tal':k}">${k}</button>`).join('');
+function disp(){const v=A.kp||'0';$('disp').innerHTML=`${esc(v)} <small>kr.</small>`;$('disp').className='disp num '+(A.type==='in'?'g-gr':A.type==='out'?'g-pk':'g-cy')}
+function paintAdd(){const tr=A.type==='tr',ac=accsSorted();
+ $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===A.type));
+ $('chips').style.display=tr?'none':'flex';
+ if(!tr){if(!CATS[A.type].some(c=>c[0]===A.cat))A.cat=CATS[A.type][0][0];$('chips').innerHTML=CATS[A.type].map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="${c[0]===A.cat}" style="${c[0]===A.cat?`background:${c[2]};box-shadow:0 0 16px -2px ${c[2]}`:''}"><i style="background:${c[0]===A.cat?'#06060c':c[2]}"></i>${c[1]}</button>`).join('')}
+ const chipA=(sel,attr,lab)=>`<span class="small">${lab}</span>`+ac.map(a=>{const k=KINDS[a.kind]||KINDS.andet,on=a.id===sel;return `<button class="chip" ${attr}="${esc(a.id)}" aria-pressed="${on}" style="${on?`background:${k[1]};box-shadow:0 0 14px -2px ${k[1]}`:''}">${esc(a.name)}</button>`}).join('');
+ if(tr){if(ac.length<2)$('acs').innerHTML='<span class="small">Opret mindst to konti under Konti for at overføre.</span>';else{A.acct=A.acct&&ac.some(a=>a.id===A.acct)?A.acct:defAcc();A.to=A.to&&A.to!==A.acct&&ac.some(a=>a.id===A.to)?A.to:(ac.find(a=>a.kind==='opsp'&&a.id!==A.acct)||ac.find(a=>a.id!==A.acct)).id;$('acs').innerHTML=`<div class="acs" style="margin:0">${chipA(A.acct,'data-af','Fra')}</div><div class="acs" style="margin:0">${chipA(A.to,'data-at','Til')}</div>`}}
+ else{if(!A.acct||!ac.some(a=>a.id===A.acct))A.acct=(cfg.last||{})[A.type]&&ac.some(a=>a.id===cfg.last[A.type])?cfg.last[A.type]:defAcc();$('acs').innerHTML=ac.length>1?chipA(A.acct,'data-aa',A.type==='in'?'Til':'Fra'):''}
+ const s=$('saveTx');s.className='save rp '+A.type;s.textContent=A.id?'Gem ændring':tr?'Overfør':A.type==='in'?'Tilføj indtægt':'Tilføj køb';disp()}
+function openAdd(type,t){A={type:t?t.type:type,kp:t?String(t.amt).replace('.',','):'',cat:t?.cat||(type==='in'?'lon':'mad'),id:t?.id||null,acct:t?.acct||null,to:t?.to||null};
+ $('mNote').value=t?.note||'';$('mDate').value=t?.date||today();const sh=!!(t&&(t.note||t.date!==today()));$('meta').classList.toggle('on',sh);$('moreBtn').hidden=sh;
+ $('delTx').hidden=!t;$('err').textContent='';paintAdd();$('sAdd').classList.add('on');SFX.tap()}
+const close=id=>$(id).classList.remove('on');
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;A.type=b.dataset.t;A.acct=null;SFX.tap();paintAdd()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;A.cat=b.dataset.c;SFX.tap();paintAdd()});
+$('acs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.aa)A.acct=b.dataset.aa;if(b.dataset.af){A.acct=b.dataset.af;if(A.to===A.acct)A.to=null}if(b.dataset.at)A.to=b.dataset.at;SFX.tap();paintAdd()});
+$('moreBtn').onclick=()=>{$('meta').classList.add('on');$('moreBtn').hidden=true;$('mNote').focus()};
+function key(k){if(k==='⌫')A.kp=A.kp.slice(0,-1);else if(k===','){if(!A.kp.includes(','))A.kp=(A.kp||'0')+','}else{if(A.kp.includes(',')&&A.kp.split(',')[1].length>=2)return;if(A.kp.replace(',','').length>=8)return;A.kp=A.kp==='0'?k:A.kp+k}$('err').textContent='';disp();const d=$('disp');d.classList.remove('tick');void d.offsetWidth;d.classList.add('tick')}
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b){key(b.dataset.k);SFX.tap()}});
+document.addEventListener('keydown',e=>{if(!$('sAdd').classList.contains('on')||/INPUT|SELECT/.test(document.activeElement.tagName))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key===','||e.key==='.')key(',');else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter')$('saveTx').click();else if(e.key==='Escape')close('sAdd')});
+$('saveTx').onclick=()=>{const amt=pn(A.kp);if(!(amt>0)){$('err').textContent='Tast et beløb først';SFX.del();const d=$('disp');d.classList.remove('tick');void d.offsetWidth;d.classList.add('tick');return}
+ const old=A.id&&S.tx.find(x=>x.id===A.id);const t={id:A.id||uid(),type:A.type,amt:Math.round(amt*100)/100,note:$('mNote').value.trim().slice(0,60),date:$('mDate').value||today(),ts:old?old.ts:Date.now()};
+ if(A.type==='tr'){if(S.acc.length<2){$('err').textContent='Opret to konti først';return}t.acct=A.acct;t.to=A.to}
+ else{t.cat=A.cat;if(A.acct)t.acct=A.acct;cfg.last=Object.assign({},cfg.last,{[A.type]:A.acct})}
+ const[y,m]=t.date.split('-').map(Number);Y=y;M=m-1;close('sAdd');put('tx',t);SFX[A.type]();
+ if(!old){if(t.type==='tr'){coins('out',t.acct,t.amt);setTimeout(()=>coins('in',t.to,t.amt),500)}else coins(t.type,t.acct||defAcc(),t.amt)}
+ toast(old?'Ændring gemt':A.type==='in'?'Indtægt tilføjet':A.type==='out'?'Køb tilføjet':'Overført')};
+$('cancelTx').onclick=()=>close('sAdd');
+$('delTx').onclick=()=>{const t=S.tx.find(x=>x.id===A.id);close('sAdd');if(!t)return;lastDel=['tx',t];remove('tx',t.id);SFX.del();toast('Postering slettet',true)};
+$('tBtn').onclick=()=>{if(lastDel){put(lastDel[0],lastDel[1]);lastDel=null;SFX.tap()}$('toast').classList.remove('on')};
+$$('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('on')}));
+
+/* ---- formularer ---- */
+function form(html,onSave,onDel){$('formBody').innerHTML=html+`<div class="err" id="fErr"></div><button class="save rp" id="fSave">Gem</button><div class="row"><button id="fCancel">Annuller</button>${onDel?'<button class="del" id="fDel">Slet</button>':''}</div>`;
+ $('fSave').onclick=()=>{const r=onSave();if(r){$('fErr').textContent=r;SFX.del()}else close('sForm')};$('fCancel').onclick=()=>close('sForm');if(onDel)$('fDel').onclick=()=>{onDel();close('sForm')};$('sForm').classList.add('on');SFX.tap()}
+function accForm(a){form(`<h2>${a?'Ret konto':'Ny konto'}</h2><label class="fl">Navn<input class="f" id="aN" maxlength="30" value="${esc(a?.name||'')}" placeholder="fx Lønkonto"></label><label class="fl">Type<select class="f" id="aK">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}"${(a?.kind||'lon')===k?' selected':''}>${v[0]}</option>`).join('')}</select></label><label class="fl">Saldo lige nu (kr.)<input class="f" id="aB" inputmode="decimal" value="${a?String(bal(a)).replace('.',','):''}" placeholder="fx 2.450"></label><p class="small" style="margin-top:0">Skriv det beløb, der står i din netbank. Køb og indtægter, du taster ind herefter, bliver automatisk trukket fra eller lagt til. Lønkonto og budgetkonto vises på forsiden.</p>`,
+ ()=>{const n=$('aN').value.trim(),b=pn($('aB').value);if(!n)return'Giv kontoen et navn';if(isNaN(b))return'Skriv saldoen som et tal';const o={id:a?.id||uid(),name:n.slice(0,30),kind:$('aK').value,base:Math.round(b*100)/100,baseAt:Date.now(),ts:a?.ts||Date.now(),order:a?.order??S.acc.length};put('acc',o);SFX.tr();toast('Konto gemt')},
+ a&&(()=>{lastDel=['acc',a];remove('acc',a.id);SFX.del();toast('Konto slettet',true)}))}
+function goalForm(g){form(`<h2>${g?'Ret sparemål':'Nyt sparemål'}</h2><label class="fl">Hvad sparer du op til?<input class="f" id="gN" maxlength="30" value="${esc(g?.name||'')}" placeholder="fx Kørekort"></label><label class="fl">Mål (kr.)<input class="f" id="gT" inputmode="decimal" value="${g?String(g.target).replace('.',','):''}" placeholder="fx 15.000"></label><label class="fl">Allerede sparet (kr.)<input class="f" id="gS" inputmode="decimal" value="${g?String(g.saved).replace('.',','):''}" placeholder="0"></label>`,
+ ()=>{const n=$('gN').value.trim(),t=pn($('gT').value),s=pn($('gS').value)||0;if(!n)return'Giv målet et navn';if(!(t>0))return'Skriv et mål større end 0';put('goals',{id:g?.id||uid(),name:n.slice(0,30),target:t,saved:Math.max(0,s),ts:g?.ts||Date.now()});SFX.tap();toast('Sparemål gemt')},
+ g&&(()=>{lastDel=['goals',g];remove('goals',g.id);SFX.del();toast('Sparemål slettet',true)}))}
+function goalAdd(g){form(`<h2>Læg til: ${esc(g.name)}</h2><label class="fl">Beløb (kr.)<input class="f" id="gA" inputmode="decimal" placeholder="fx 200"></label><p class="small" style="margin-top:0">Tip: Flytter du pengene til din opsparing, kan du også lave en overførsel på forsiden.</p>`,
+ ()=>{const v=pn($('gA').value);if(!(v>0))return'Skriv et beløb';const was=g.saved>=g.target;const n={...g,saved:Math.round((g.saved+v)*100)/100};put('goals',n);if(!was&&n.saved>=n.target){SFX.goal();toast('Mål nået! Godt gået')}else{SFX.in();toast('Lagt til målet')}})}
+function setForm(){const sw=(id,on,l)=>`<div class="tog">${l}<button class="sw" id="${id}" role="switch" aria-checked="${!!on}" aria-label="${l}"></button></div>`;
+ form(`<h2>Indstillinger</h2><label class="fl">Månedsbudget for udgifter (kr.)<input class="f" id="sB" inputmode="decimal" value="${cfg.budget?String(cfg.budget).replace('.',','):''}" placeholder="fx 3.000"></label><label class="fl">Diagramtype på Grafer<select class="f" id="sC"><option value="donut"${cfg.chart==='donut'?' selected':''}>Cirkeldiagrammer</option><option value="bar"${cfg.chart==='bar'?' selected':''}>Søjlediagrammer</option><option value="line"${cfg.chart==='line'?' selected':''}>Linjediagrammer</option></select></label>${sw('sSnd',cfg.sound,'Lydeffekter')}${sw('sAni',cfg.anim,'Animationer og mønt-effekt')}<button class="pill" id="sCsv" style="width:100%;height:46px;margin-bottom:10px">Kopiér alle posteringer som CSV</button><h2 style="margin-top:8px">Backup</h2><p class="small" style="margin-top:0">Dine data gemmes kun på denne telefon. Tag backup en gang imellem, så du ikke mister noget.</p><div class="row" style="margin:0 0 8px"><button id="bSave" class="pill" style="height:46px">Gem backup-fil</button><button id="bCopy" class="pill" style="height:46px">Kopiér backup</button></div><textarea class="f" id="bTxt" placeholder="Indsæt backup-tekst her for at gendanne" style="height:70px;padding:10px;resize:vertical"></textarea><div class="row" style="margin:8px 0 12px"><button id="bLoad" class="pill" style="height:46px">Gendan fra tekst</button><label class="pill" style="height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:1">Gendan fra fil<input type="file" id="bFile" accept=".json,application/json" hidden></label></div>`,
+ ()=>{const v=pn($('sB').value);cfg.budget=isNaN(v)?0:Math.max(0,v);cfg.chart=$('sC').value;cfg.sound=$('sSnd').getAttribute('aria-checked')==='true';cfg.anim=$('sAni').getAttribute('aria-checked')==='true';saveCfg();SFX.tap();toast('Gemt')});
+ for(const id of['sSnd','sAni'])$(id).onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);if(on&&id==='sSnd'){const s=cfg.sound;cfg.sound=true;SFX.in();cfg.sound=s}};
+ const bk=()=>JSON.stringify({app:'mine-penge',v:1,at:new Date().toISOString(),tx:S.tx,acc:S.acc,goals:S.goals,cfg});
+ const restore=txt=>{try{const d=JSON.parse(txt);if(!d||d.app!=='mine-penge'||!Array.isArray(d.tx))throw 0;S.tx=d.tx;S.acc=d.acc||[];S.goals=d.goals||[];cfg=Object.assign(cfg,d.cfg||{});for(const k in shown)delete shown[k];$('hAccs').innerHTML='';cache();renderAll();close('sForm');SFX.goal();toast('Backup gendannet')}catch(e){$('fErr').textContent='Det ligner ikke en backup fra Mine penge';SFX.del()}};
+ $('bSave').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bk()],{type:'application/json'}));a.download='mine-penge-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup gemt')}catch(e){toast('Kunne ikke gemme – brug Kopiér')}};
+ $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(bk());toast('Backup kopieret – gem den i Noter')}catch(e){$('bTxt').value=bk();$('bTxt').select();toast('Markér og kopiér teksten')}};
+ $('bLoad').onclick=()=>{const t=$('bTxt').value.trim();if(t)restore(t);else $('fErr').textContent='Indsæt backup-teksten først'};
+ $('bFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)};
+ $('sCsv').onclick=async()=>{const an=id=>(S.acc.find(a=>a.id===id)||{}).name||'';const rows=[['dato','type','kategori','note','konto','beløb']].concat(sortTx(S.tx).reverse().map(t=>[t.date,{in:'indtægt',out:'udgift',tr:'overførsel'}[t.type],t.type==='tr'?'':cOf(t.cat)[1],'"'+(t.note||'').replace(/"/g,'""')+'"',t.type==='tr'?an(t.acct)+' → '+an(t.to):an(t.acct),String(t.amt).replace('.',',')]));try{await navigator.clipboard.writeText(rows.map(r=>r.join(';')).join('\n'));toast('CSV kopieret')}catch(e){toast('Kunne ikke kopiere')}}}
+
+/* ---- klik + ripple ---- */
+document.addEventListener('pointerdown',e=>{if(RM||!cfg.anim)return;const b=e.target.closest('.bigbtn,.save,.keys button,.chip,.pill,.hacc,.acc,.trb,.nav button,.seg button,.ctype button,.tx');if(!b)return;b.classList.add('rp');const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-add],[data-go],[data-m],[data-tx],[data-acc],[data-gadd],[data-gedit],#setBtn,#budSet,#newAcc,#newGoal,#seedAcc');if(!t)return;
+ if(t.dataset.add)openAdd(t.dataset.add);
+ else if(t.dataset.go)go(t.dataset.go);
+ else if(t.dataset.m){M+=+t.dataset.m;if(M<0){M=11;Y--}if(M>11){M=0;Y++}SFX.tap();renderAll()}
+ else if(t.dataset.tx){const x=S.tx.find(a=>a.id===t.dataset.tx);if(x)openAdd(x.type,x)}
+ else if(t.dataset.acc)accForm(S.acc.find(a=>a.id===t.dataset.acc));
+ else if(t.dataset.gadd)goalAdd(S.goals.find(a=>a.id===t.dataset.gadd));
+ else if(t.dataset.gedit)goalForm(S.goals.find(a=>a.id===t.dataset.gedit));
+ else if(t.id==='setBtn'||t.id==='budSet')setForm();
+ else if(t.id==='newAcc')accForm();else if(t.id==='newGoal')goalForm();
+ else if(t.id==='seedAcc'){const n=Date.now();[['Lønkonto','lon'],['Budgetkonto','budget'],['Opsparing','opsp']].forEach(([nm,k],ix)=>put('acc',{id:uid()+ix,name:nm,kind:k,base:0,baseAt:n,ts:n+ix,order:ix}));SFX.goal();toast('Konti oprettet – tryk på et kort for at skrive saldoen')}});
+$('q').addEventListener('input',renderAll);
+
+go(location.hash.slice(1)||'hjem',true);renderAll();
+
+/* ---- online synk ---- */
+(async()=>{try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}if(!db)return;
+ try{const cs=await db.doc('cfg/main').get();if(cs.exists){cfg=Object.assign({budget:0,sound:true,anim:true,chart:'donut',last:{}},cs.data());cache();renderAll()}}catch(e){}
+ for(const col of['tx','acc','goals']){const sk='mp_sync_'+col;
+  try{db.collection(col).onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+   const remote=s.docs.map(d=>({id:d.id,...d.data()})),ids=new Set(remote.map(r=>r.id)),synced=new Set(LS.get(sk,col==='tx'?LS.get('mp_synced',[]):[]));
+   const pending=S[col].filter(x=>!ids.has(x.id)&&!synced.has(x.id));S[col]=remote.concat(pending);LS.set(sk,remote.map(r=>r.id));
+   pending.forEach(x=>db.collection(col).doc(x.id).set(strip(x)).catch(()=>{}));cache();renderAll()},()=>{})}catch(e){}}
+})();
+}
+</script>
+</body></html>
