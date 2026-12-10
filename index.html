@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mine penge">
 <meta name="theme-color" content="#06060c"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<script>try{var c=JSON.parse(localStorage.getItem('mp_cfg')||'{}');if(c.track===false)localStorage.setItem('skipgc','t');else localStorage.removeItem('skipgc')}catch(e){}</script>
+<script data-goatcounter="https://egonvestergaard.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -255,6 +257,7 @@ input[type=color]{width:40px;height:40px;border:0;border-radius:10px;background:
     <div class="sr"><span class="t">Backup<small>Dine data ligger kun på telefonen</small></span><button class="pill" id="bSave">Gem fil</button><button class="pill" id="bCopy">Kopiér</button></div>
     <div class="sr"><textarea class="f" id="bTxt" placeholder="Indsæt backup-tekst for at gendanne" style="height:64px;padding:10px;flex:1;min-width:200px"></textarea></div>
     <div class="sr"><button class="pill" id="bLoad">Gendan fra tekst</button><label class="pill" style="display:flex;align-items:center;cursor:pointer">Gendan fra fil<input type="file" id="bFile" accept=".json,application/json,text/plain" hidden></label><button class="pill" id="sCsv">Kopiér CSV</button></div>
+    <div class="sr"><span class="t">Anonym statistik<small>Tæller kun besøg og brugte faner. Ingen navne, beløb eller noter sendes.</small></span><button class="sw" data-sw="track" role="switch" aria-label="Anonym statistik"></button></div>
     <div class="sr"><span class="t" style="color:var(--pk)">Slet alle data<small>Skriv SLET for at bekræfte</small></span><input class="f" id="delTxt" placeholder="SLET" style="width:90px"><button class="pill" id="delAll" style="color:var(--pk)">Slet</button></div>
   </div></div>
   <p class="small" style="text-align:center">Mine penge · version 4</p>
@@ -354,7 +357,7 @@ const MN=['januar','februar','marts','april','maj','juni','juli','august','septe
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const S={tx:LS.get('mp_tx',[]),acc:LS.get('mp_acc',[]),goals:LS.get('mp_goals',[])};
-const DEF={budget:0,sound:true,anim:true,chart:'donut',last:{},bg:'neon',acc:'cy',card:'gradient',zoom:1,tilt:true,vol:1,vib:true,coins:true,confetti:true,splash:true,hide:false,name:'',start:'hjem',dim:55,blur:0,cats:{out:[],in:[]}};
+const DEF={budget:0,sound:true,anim:true,chart:'donut',last:{},bg:'neon',acc:'cy',card:'gradient',zoom:1,tilt:true,vol:1,vib:true,coins:true,confetti:true,splash:true,track:true,hide:false,name:'',start:'hjem',dim:55,blur:0,cats:{out:[],in:[]}};
 let cfg=Object.assign({},DEF,LS.get('mp_cfg',{}));let bgImg=LS.get('mp_bg','');
 let db=null,Y=new Date().getFullYear(),M=new Date().getMonth(),view='hjem',lastDel=null,tT=0;const shown={};
 
@@ -463,7 +466,7 @@ $('ctype').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(view==='stats')charts()},200)});
 
 /* ---- navigation ---- */
-function go(v,silent){if(!$('v-'+v))v='hjem';view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('.nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(!silent){SFX.nav();window.scrollTo(0,0)}if(v==='stats')requestAnimationFrame(charts);if(v==='set')renderSet();try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}}
+function go(v,silent){if(!$('v-'+v))v='hjem';view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('.nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(!silent){SFX.nav();window.scrollTo(0,0);typeof gc==='function'&&gc('fane-'+v,'Fane: '+v)}if(v==='stats')requestAnimationFrame(charts);if(v==='set')renderSet();try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)||'hjem',true));
 
 /* ---- mønt-effekt ---- */
@@ -508,7 +511,7 @@ $('saveTx').onclick=()=>{const amt=pn(A.kp);if(!(amt>0)){$('err').textContent='T
  const old=A.id&&S.tx.find(x=>x.id===A.id);const t={id:A.id||uid(),type:A.type,amt:Math.round(amt*100)/100,note:$('mNote').value.trim().slice(0,60),date:$('mDate').value||today(),ts:old?old.ts:Date.now()};
  if(A.type==='tr'){if(S.acc.length<2){$('err').textContent='Opret to konti først';return}t.acct=A.acct;t.to=A.to}
  else{t.cat=A.cat;if(A.acct)t.acct=A.acct;cfg.last=Object.assign({},cfg.last,{[A.type]:A.acct})}
- const[y,m]=t.date.split('-').map(Number);Y=y;M=m-1;close('sAdd');put('tx',t);SFX[A.type]();
+ const[y,m]=t.date.split('-').map(Number);Y=y;M=m-1;close('sAdd');put('tx',t);if(!old)gc('tilfoej-'+t.type,{in:'Indtægt tilføjet',out:'Køb tilføjet',tr:'Overførsel'}[t.type]);SFX[A.type]();
  if(!old){if(t.type==='tr'){coins('out',t.acct,t.amt);setTimeout(()=>coins('in',t.to,t.amt),500)}else coins(t.type,t.acct||defAcc(),t.amt)}
  toast(old?'Ændring gemt':A.type==='in'?'Indtægt tilføjet':A.type==='out'?'Køb tilføjet':'Overført')};
 $('cancelTx').onclick=()=>close('sAdd');
@@ -520,13 +523,13 @@ $$('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classLi
 function form(html,onSave,onDel){$('formBody').innerHTML=html+`<div class="err" id="fErr"></div><button class="save rp" id="fSave">Gem</button><div class="row"><button id="fCancel">Annuller</button>${onDel?'<button class="del" id="fDel">Slet</button>':''}</div>`;
  $('fSave').onclick=()=>{const r=onSave();if(r){$('fErr').textContent=r;SFX.del()}else close('sForm')};$('fCancel').onclick=()=>close('sForm');if(onDel)$('fDel').onclick=()=>{onDel();close('sForm')};$('sForm').classList.add('on');SFX.tap()}
 function accForm(a){form(`<h2>${a?'Ret konto':'Ny konto'}</h2><label class="fl">Navn<input class="f" id="aN" maxlength="30" value="${esc(a?.name||'')}" placeholder="fx Lønkonto"></label><label class="fl">Type<select class="f" id="aK">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}"${(a?.kind||'lon')===k?' selected':''}>${v[0]}</option>`).join('')}</select></label><label class="fl">Saldo lige nu (kr.)<input class="f" id="aB" inputmode="decimal" value="${a?String(bal(a)).replace('.',','):''}" placeholder="fx 2.450"></label><p class="small" style="margin-top:0">Skriv det beløb, der står i din netbank. Køb og indtægter, du taster ind herefter, bliver automatisk trukket fra eller lagt til. Lønkonto og budgetkonto vises på forsiden.</p>`,
- ()=>{const n=$('aN').value.trim(),b=pn($('aB').value);if(!n)return'Giv kontoen et navn';if(isNaN(b))return'Skriv saldoen som et tal';const o={id:a?.id||uid(),name:n.slice(0,30),kind:$('aK').value,base:Math.round(b*100)/100,baseAt:Date.now(),ts:a?.ts||Date.now(),order:a?.order??S.acc.length};put('acc',o);SFX.tr();toast('Konto gemt')},
+ ()=>{const n=$('aN').value.trim(),b=pn($('aB').value);if(!n)return'Giv kontoen et navn';if(isNaN(b))return'Skriv saldoen som et tal';const o={id:a?.id||uid(),name:n.slice(0,30),kind:$('aK').value,base:Math.round(b*100)/100,baseAt:Date.now(),ts:a?.ts||Date.now(),order:a?.order??S.acc.length};if(!a)gc('konto-oprettet','Konto oprettet');put('acc',o);SFX.tr();toast('Konto gemt')},
  a&&(()=>{lastDel=['acc',a];remove('acc',a.id);SFX.del();toast('Konto slettet',true)}))}
 function goalForm(g){form(`<h2>${g?'Ret sparemål':'Nyt sparemål'}</h2><label class="fl">Hvad sparer du op til?<input class="f" id="gN" maxlength="30" value="${esc(g?.name||'')}" placeholder="fx Kørekort"></label><label class="fl">Mål (kr.)<input class="f" id="gT" inputmode="decimal" value="${g?String(g.target).replace('.',','):''}" placeholder="fx 15.000"></label><label class="fl">Allerede sparet (kr.)<input class="f" id="gS" inputmode="decimal" value="${g?String(g.saved).replace('.',','):''}" placeholder="0"></label>`,
- ()=>{const n=$('gN').value.trim(),t=pn($('gT').value),s=pn($('gS').value)||0;if(!n)return'Giv målet et navn';if(!(t>0))return'Skriv et mål større end 0';put('goals',{id:g?.id||uid(),name:n.slice(0,30),target:t,saved:Math.max(0,s),ts:g?.ts||Date.now()});SFX.tap();toast('Sparemål gemt')},
+ ()=>{const n=$('gN').value.trim(),t=pn($('gT').value),s=pn($('gS').value)||0;if(!n)return'Giv målet et navn';if(!(t>0))return'Skriv et mål større end 0';if(!g)gc('sparemaal-oprettet','Sparemål oprettet');put('goals',{id:g?.id||uid(),name:n.slice(0,30),target:t,saved:Math.max(0,s),ts:g?.ts||Date.now()});SFX.tap();toast('Sparemål gemt')},
  g&&(()=>{lastDel=['goals',g];remove('goals',g.id);SFX.del();toast('Sparemål slettet',true)}))}
 function goalAdd(g){form(`<h2>Læg til: ${esc(g.name)}</h2><label class="fl">Beløb (kr.)<input class="f" id="gA" inputmode="decimal" placeholder="fx 200"></label><p class="small" style="margin-top:0">Tip: Flytter du pengene til din opsparing, kan du også lave en overførsel på forsiden.</p>`,
- ()=>{const v=pn($('gA').value);if(!(v>0))return'Skriv et beløb';const was=g.saved>=g.target;const n={...g,saved:Math.round((g.saved+v)*100)/100};put('goals',n);if(!was&&n.saved>=n.target){SFX.goal();confetti();toast('Mål nået! Godt gået')}else{SFX.in();toast('Lagt til målet')}})}
+ ()=>{const v=pn($('gA').value);if(!(v>0))return'Skriv et beløb';const was=g.saved>=g.target;const n={...g,saved:Math.round((g.saved+v)*100)/100};put('goals',n);if(!was&&n.saved>=n.target){gc('sparemaal-naaet','Sparemål nået');SFX.goal();confetti();toast('Mål nået! Godt gået')}else{SFX.in();toast('Lagt til målet')}})}
 /* ---- udseende ---- */
 const ACC={cy:'#22e8ff',pk:'#ff3d9a',vi:'#a97bff',yl:'#ffe14d',gr:'#39ff9f',or:'#ff9a3d'};
 const BGS=[['neon','Neon','linear-gradient(160deg,#ff3d9a55,#06060c 50%,#22e8ff55)'],['aurora','Nordlys','linear-gradient(160deg,#1fffa055,#06060c 50%,#8a5cff66)'],['sunset','Solnedgang','linear-gradient(160deg,#ff7a2f77,#ff2e7e55 45%,#06060c)'],['ocean','Hav','linear-gradient(160deg,#1a6dff66,#06060c 50%,#00e1ff55)'],['lava','Lava','linear-gradient(160deg,#ff3b1f77,#06060c 55%,#ff9a0055)'],['galakse','Galakse','radial-gradient(1px 1px at 30% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent),linear-gradient(160deg,#5b2cff66,#06060c 60%)'],['sort','Sort','#06060c']];
@@ -550,7 +553,7 @@ const sv=$('v-set');
 sv.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.bg){SFX.tap();setCfg('bg',t.dataset.bg)}
  else if(t.dataset.ac){SFX.tap();setCfg("acc",t.dataset.ac)}
- else if(t.dataset.sw){const k=t.dataset.sw;setCfg(k,!cfg[k]);if(k==='sound'&&cfg.sound)SFX.in();else SFX.tap();if(k==='confetti'&&cfg.confetti)confetti()}
+ else if(t.dataset.sw){const k=t.dataset.sw;setCfg(k,!cfg[k]);if(k==='track'){try{cfg.track?localStorage.removeItem('skipgc'):localStorage.setItem('skipgc','t')}catch(e){}}if(k==='sound'&&cfg.sound)SFX.in();else SFX.tap();if(k==='confetti'&&cfg.confetti)confetti()}
  else if(t.dataset.delcat){const ct=t.dataset.ct;cfg.cats={...cfg.cats,[ct]:(cfg.cats[ct]||[]).filter(c=>c[0]!==t.dataset.delcat)};SFX.del();setCfg('cats',cfg.cats);toast('Kategori slettet')}
  else if(t.closest('[data-k]')){const k=t.closest('[data-k]').dataset.k;let v=t.dataset.v;if(k==='zoom')v=+v;SFX.tap();setCfg(k,v)}
  else if(t.closest('#ncT')){$$('#ncT button').forEach(b=>b.setAttribute('aria-pressed',b===t));SFX.tap()}
@@ -571,6 +574,7 @@ $('bLoad').onclick=()=>{const t=$('bTxt').value.trim();if(t)restore(t);else toas
 $('bFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f);e.target.value=''};
 $('sCsv').onclick=async()=>{const an=id=>(S.acc.find(a=>a.id===id)||{}).name||'';const rows=[['dato','type','kategori','note','konto','beløb']].concat(sortTx(S.tx).reverse().map(t=>[t.date,{in:'indtægt',out:'udgift',tr:'overførsel'}[t.type],t.type==='tr'?'':cOf(t.cat)[1],'"'+(t.note||'').replace(/"/g,'""')+'"',t.type==='tr'?an(t.acct)+' → '+an(t.to):an(t.acct),String(t.amt).replace('.',',')]));try{await navigator.clipboard.writeText(rows.map(r=>r.join(';')).join('\n'));toast('CSV kopieret')}catch(e){toast('Kunne ikke kopiere')}};
 function setForm(){go('set')}
+function gc(path,title){if(!cfg.track)return;try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path,title,event:true})}catch(e){}}
 /* ---- konfetti, 3D, øje, hurtige beløb ---- */
 function confetti(){if(RM||!cfg.anim||!cfg.confetti)return;const C=['#ff3d9a','#22e8ff','#ffe14d','#39ff9f','#a97bff','#ff9a3d'];for(let k=0;k<70;k++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=C[k%C.length];document.body.appendChild(d);
  const x=(Math.random()-.5)*200,r=Math.random()*720;d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${x}px,${innerHeight+60}px) rotate(${r}deg)`,opacity:.9}],{duration:1800+Math.random()*1400,delay:Math.random()*300,easing:'cubic-bezier(.2,.6,.4,1)'}).onfinish=()=>d.remove()}}
