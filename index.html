@@ -218,50 +218,113 @@ body.hide #netV,body.hide #hIn,body.hide #hOut,body.hide .hacc .v,body.hide .tx 
 input[type=color]{width:40px;height:40px;border:0;border-radius:10px;background:none;padding:0}
 </style>
 <section class="view" id="v-set">
+ <style>
+ .mrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);min-height:66px}.mrow:last-child{border-bottom:0}
+ .mrow:active{background:var(--pan2)}
+ .mrow .ico{width:40px;height:40px;border-radius:12px;color:#fff}.mrow .ico svg{width:22px;height:22px}
+ .mrow .t{flex:1;font-weight:700;font-size:17px}.mrow .t small{display:block;font-weight:500;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .chev{color:var(--mute);font-size:22px}
+ .sp{display:none}.sp.on{display:block;animation:slide .3s cubic-bezier(.2,.9,.3,1.1)}#setMenu.off{display:none}
+ @keyframes slide{from{opacity:0;transform:translateX(30px)}}
+ .back{display:inline-flex;align-items:center;gap:6px;color:var(--cy);font-weight:700;height:42px;font-size:16px}
+ .spt{font-size:28px;font-weight:900;letter-spacing:-.02em;margin:2px 0 14px}
+ .lang{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:17px}.lang:last-child{border-bottom:0}
+ .lang b{width:44px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:13px;color:#06060c}
+ .lang i{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--line)}
+ .lang[aria-pressed=true] i{border-color:var(--cy);background:radial-gradient(circle,var(--cy) 45%,transparent 50%);box-shadow:0 0 12px var(--cy)}
+ </style>
+ <div id="setMenu">
   <div class="hd"><h1>Indstillinger</h1></div>
-  <div class="sg"><h3>Profil</h3><div class="sl">
-    <div class="sr"><span class="ico" style="background:var(--cy)">Hej</span><span class="t">Dit navn<small>Til hilsenen på forsiden</small></span><input class="f" id="stName" maxlength="20" placeholder="Navn" autocomplete="off"></div>
-    <div class="sr"><span class="ico" style="background:var(--yl)">⌂</span><span class="t">Startside<small>Siden appen åbner på</small></span><select class="f" id="stStart"><option value="hjem">Hjem</option><option value="poster">Poster</option><option value="stats">Grafer</option><option value="konti">Konti</option><option value="maal">Mål</option></select></div>
-  </div></div>
+  <div class="sl" style="margin-bottom:16px">
+   <button class="mrow" data-open="profil"><span class="ico" style="background:linear-gradient(135deg,#22e8ff,#2a7bff)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="t"><span>Profil</span><small id="smProfil"></small></span><span class="chev">›</span></button>
+   <button class="mrow" data-open="sprog"><span class="ico" style="background:linear-gradient(135deg,#39ff9f,#0fbf7a)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="t"><span>Sprog</span><small id="smSprog"></small></span><span class="chev">›</span></button>
+  </div>
+  <div class="sl" style="margin-bottom:16px">
+   <button class="mrow" data-open="udseende"><span class="ico" style="background:linear-gradient(135deg,#ff3d9a,#a97bff)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 4 0 5-1 2-3 2-4A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="11" cy="7.5" r="1.2"/><circle cx="16" cy="8.5" r="1.2"/></svg></span><span class="t"><span>Appens udseende</span><small id="smUds"></small></span><span class="chev">›</span></button>
+   <button class="mrow" data-open="effekter"><span class="ico" style="background:linear-gradient(135deg,#ffe14d,#ff9a3d)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 15l1 2.5 2.5 1-2.5 1L19 22l-1-2.5-2.5-1 2.5-1z"/></svg></span><span class="t"><span>Effekter og lyd</span><small id="smEff"></small></span><span class="chev">›</span></button>
+   <button class="mrow" data-open="penge"><span class="ico" style="background:linear-gradient(135deg,#39ff9f,#22e8ff);color:#06060c;font-weight:900;font-size:15px">kr</span><span class="t"><span>Penge og budget</span><small id="smPenge"></small></span><span class="chev">›</span></button>
+   <button class="mrow" data-open="kategorier"><span class="ico" style="background:linear-gradient(135deg,#a97bff,#5b6cff)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></span><span class="t"><span>Egne kategorier</span><small id="smKat"></small></span><span class="chev">›</span></button>
+  </div>
+  <div class="sl" style="margin-bottom:16px">
+   <button class="mrow" data-open="data"><span class="ico" style="background:linear-gradient(135deg,#5b6cff,#22e8ff)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="t"><span>Data og privatliv</span><small id="smData"></small></span><span class="chev">›</span></button>
+   <button class="mrow" data-open="om"><span class="ico" style="background:linear-gradient(135deg,#8f95b8,#555a7a)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="t"><span>Om appen</span><small><span>Version</span> 5</small></span><span class="chev">›</span></button>
+  </div>
+ </div>
+
+ <div class="sp" data-sp="profil"><button class="back" data-back>‹ <span>Indstillinger</span></button><h2 class="spt">Profil</h2><div class="sl">
+  <div class="sr"><span class="t">Dit navn<small>Til hilsenen på forsiden</small></span><input class="f" id="stName" maxlength="20" placeholder="Navn" autocomplete="off"></div>
+  <div class="sr"><span class="t">Startside<small>Siden appen åbner på</small></span><select class="f" id="stStart"><option value="hjem">Hjem</option><option value="poster">Poster</option><option value="stats">Grafer</option><option value="konti">Konti</option><option value="maal">Mål</option></select></div>
+ </div></div>
+
+ <div class="sp" data-sp="sprog"><button class="back" data-back>‹ <span>Indstillinger</span></button><h2 class="spt">Sprog</h2><div class="sl">
+  <button class="lang" data-lang="da"><b style="background:#ff3d5a;color:#fff">DA</b>Dansk<i></i></button>
+  <button class="lang" data-lang="de"><b style="background:#ffe14d">DE</b>Deutsch<i></i></button>
+  <button class="lang" data-lang="en"><b style="background:#22e8ff">EN</b>English<i></i></button>
+ </div><p class="small" style="margin:12px 6px">Hele appen skifter sprog med det samme.</p></div>
+
+ <div class="sp" data-sp="udseende"><button class="back" data-back>‹ <span>Indstillinger</span></button><h2 class="spt">Appens udseende</h2>
   <div class="sg"><h3>Baggrund</h3><div class="sl">
-    <div class="opts" id="stBg"></div>
-    <div class="sr"><span class="ico" style="background:var(--pk);color:#fff">▣</span><span class="t">Eget billede<small>Vælg et foto fra din telefon</small></span><label class="pill" style="display:flex;align-items:center;cursor:pointer">Vælg foto<input type="file" id="stPhoto" accept="image/*" hidden></label></div>
-    <div class="sr" data-ph><span class="t">Mørkhed<small>Gør teksten lettere at læse</small></span><input type="range" id="stDim" min="0" max="90" aria-label="Mørkhed"></div>
-    <div class="sr" data-ph><span class="t">Sløring</span><input type="range" id="stBlur" min="0" max="24" aria-label="Sløring"></div>
+   <div class="opts" id="stBg"></div>
+   <div class="sr"><span class="t">Eget billede<small>Vælg et foto fra din telefon</small></span><label class="pill" style="display:flex;align-items:center;cursor:pointer">Vælg foto<input type="file" id="stPhoto" accept="image/*" hidden></label></div>
+   <div class="sr" data-ph><span class="t">Mørkhed<small>Gør teksten lettere at læse</small></span><input type="range" id="stDim" min="0" max="90" aria-label="Mørkhed"></div>
+   <div class="sr" data-ph><span class="t">Sløring</span><input type="range" id="stBlur" min="0" max="24" aria-label="Sløring"></div>
   </div></div>
-  <div class="sg"><h3>Udseende</h3><div class="sl">
-    <div class="sr"><span class="t">Accentfarve</span><div class="dots" id="stAcc"></div></div>
-    <div class="sr"><span class="t">Kontokort</span><div class="segs" data-k="card"><button data-v="gradient">Farve</button><button data-v="glas">Glas</button><button data-v="holo">Holo</button></div></div>
-    <div class="sr"><span class="t">Tekststørrelse</span><div class="segs" data-k="zoom"><button data-v="0.92">S</button><button data-v="1">M</button><button data-v="1.1">L</button></div></div>
-    <div class="sr"><span class="t">Diagramtype</span><div class="segs" data-k="chart"><button data-v="donut">Cirkel</button><button data-v="bar">Søjler</button><button data-v="line">Linje</button></div></div>
-    <div class="sr"><span class="t">3D-kort<small>Kortene vipper, når du rører dem</small></span><button class="sw" data-sw="tilt" role="switch" aria-label="3D-kort"></button></div>
+  <div class="sg"><h3>Farver og kort</h3><div class="sl">
+   <div class="sr"><span class="t">Accentfarve</span><div class="dots" id="stAcc"></div></div>
+   <div class="sr"><span class="t">Kontokort</span><div class="segs" data-k="card"><button data-v="gradient">Farve</button><button data-v="glas">Glas</button><button data-v="holo">Holo</button></div></div>
+   <div class="sr"><span class="t">3D-kort<small>Kortene vipper, når du rører dem</small></span><button class="sw" data-sw="tilt" role="switch" aria-label="3D-kort"></button></div>
   </div></div>
-  <div class="sg"><h3>Lyd og effekter</h3><div class="sl">
-    <div class="sr"><span class="t">Lydeffekter</span><button class="sw" data-sw="sound" role="switch" aria-label="Lydeffekter"></button></div>
-    <div class="sr"><span class="t">Lydstyrke</span><input type="range" id="stVol" min="10" max="200" aria-label="Lydstyrke"></div>
-    <div class="sr"><span class="t">Vibration<small>Virker på Android</small></span><button class="sw" data-sw="vib" role="switch" aria-label="Vibration"></button></div>
-    <div class="sr"><span class="t">Animationer</span><button class="sw" data-sw="anim" role="switch" aria-label="Animationer"></button></div>
-    <div class="sr"><span class="t">Mønt-regn<small>Mønter flyver ind og ud af kontoen</small></span><button class="sw" data-sw="coins" role="switch" aria-label="Mønt-regn"></button></div>
-    <div class="sr"><span class="t">Konfetti<small>Når du når et sparemål</small></span><button class="sw" data-sw="confetti" role="switch" aria-label="Konfetti"></button></div>
-    <div class="sr"><span class="t">Startanimation</span><button class="sw" data-sw="splash" role="switch" aria-label="Startanimation"></button></div>
+  <div class="sg"><h3>Tekst</h3><div class="sl">
+   <div class="sr"><span class="t">Tekststørrelse</span><div class="segs" data-k="zoom"><button data-v="0.92">S</button><button data-v="1">M</button><button data-v="1.1">L</button></div></div>
   </div></div>
-  <div class="sg"><h3>Penge</h3><div class="sl">
-    <div class="sr"><span class="ico" style="background:var(--gr)">kr</span><span class="t">Månedsbudget<small>Til udgifter</small></span><input class="f" id="stBud" inputmode="decimal" placeholder="fx 3.000"></div>
-    <div class="sr"><span class="t">Skjul beløb<small>Også med øjet på forsiden</small></span><button class="sw" data-sw="hide" role="switch" aria-label="Skjul beløb"></button></div>
+ </div>
+
+ <div class="sp" data-sp="effekter"><button class="back" data-back>‹ <span>Indstillinger</span></button><h2 class="spt">Effekter og lyd</h2>
+  <div class="sg"><h3>Lyd</h3><div class="sl">
+   <div class="sr"><span class="t">Lydeffekter</span><button class="sw" data-sw="sound" role="switch" aria-label="Lydeffekter"></button></div>
+   <div class="sr"><span class="t">Lydstyrke</span><input type="range" id="stVol" min="10" max="200" aria-label="Lydstyrke"></div>
+   <div class="sr"><span class="t">Vibration<small>Virker på Android</small></span><button class="sw" data-sw="vib" role="switch" aria-label="Vibration"></button></div>
   </div></div>
-  <div class="sg"><h3>Egne kategorier</h3><div class="sl">
-    <div class="catl" id="stCats"></div>
-    <div class="sr"><input class="f" id="ncN" maxlength="16" placeholder="Navn, fx Gaming" style="flex:1;width:auto;min-width:120px"><input type="color" id="ncC" value="#22e8ff" aria-label="Farve"><div class="segs" id="ncT"><button data-v="out" aria-pressed="true">Udgift</button><button data-v="in">Indtægt</button></div><button class="pill y" id="ncAdd">Tilføj</button></div>
+  <div class="sg"><h3>Animationer</h3><div class="sl">
+   <div class="sr"><span class="t">Animationer</span><button class="sw" data-sw="anim" role="switch" aria-label="Animationer"></button></div>
+   <div class="sr"><span class="t">Mønt-regn<small>Mønter flyver ind og ud af kontoen</small></span><button class="sw" data-sw="coins" role="switch" aria-label="Mønt-regn"></button></div>
+   <div class="sr"><span class="t">Konfetti<small>Når du når et sparemål</small></span><button class="sw" data-sw="confetti" role="switch" aria-label="Konfetti"></button></div>
+   <div class="sr"><span class="t">Startanimation</span><button class="sw" data-sw="splash" role="switch" aria-label="Startanimation"></button></div>
   </div></div>
-  <div class="sg"><h3>Data og backup</h3><div class="sl">
-    <div class="sr"><span class="t">Backup<small>Dine data ligger kun på telefonen</small></span><button class="pill" id="bSave">Gem fil</button><button class="pill" id="bCopy">Kopiér</button></div>
-    <div class="sr"><textarea class="f" id="bTxt" placeholder="Indsæt backup-tekst for at gendanne" style="height:64px;padding:10px;flex:1;min-width:200px"></textarea></div>
-    <div class="sr"><button class="pill" id="bLoad">Gendan fra tekst</button><label class="pill" style="display:flex;align-items:center;cursor:pointer">Gendan fra fil<input type="file" id="bFile" accept=".json,application/json,text/plain" hidden></label><button class="pill" id="sCsv">Kopiér CSV</button></div>
-    <div class="sr"><span class="t">Anonym statistik<small>Tæller kun besøg og brugte faner. Ingen navne, beløb eller noter sendes.</small></span><button class="sw" data-sw="track" role="switch" aria-label="Anonym statistik"></button></div>
-    <div class="sr"><span class="t" style="color:var(--pk)">Slet alle data<small>Skriv SLET for at bekræfte</small></span><input class="f" id="delTxt" placeholder="SLET" style="width:90px"><button class="pill" id="delAll" style="color:var(--pk)">Slet</button></div>
+ </div>
+
+ <div class="sp" data-sp="penge"><button class="back" data-back>‹ <span>Indstillinger</span></button><h2 class="spt">Penge og budget</h2><div class="sl">
+  <div class="sr"><span class="t">Månedsbudget<small>Til udgifter</small></span><input class="f" id="stBud" inputmode="decimal" placeholder="fx 3.000"></div>
+  <div class="sr"><span class="t">Skjul beløb<small>Også med øjet på forsiden</small></span><button class="sw" data-sw="hide" role="switch" aria-label="Skjul beløb"></button></div>
+  <div class="sr"><span class="t">Diagramtype</span><div class="segs" data-k="chart"><button data-v="donut">Cirkel</button><button data-v="bar">Søjler</button><button data-v="line">Linje</button></div></div>
+ </div></div>
+
+ <div class="sp" data-sp="kategorier"><button class="back" data-back>‹ <span>Indstillinger</span></button><h2 class="spt">Egne kategorier</h2><div class="sl">
+  <div class="catl" id="stCats"></div>
+  <div class="sr"><input class="f" id="ncN" maxlength="16" placeholder="Navn, fx Gaming" style="flex:1;width:auto;min-width:120px"><input type="color" id="ncC" value="#22e8ff" aria-label="Farve"><div class="segs" id="ncT"><button data-v="out" aria-pressed="true">Udgift</button><button data-v="in">Indtægt</button></div><button class="pill y" id="ncAdd">Tilføj</button></div>
+ </div><p class="small" style="margin:12px 6px">Tryk på en kategori for at slette den.</p></div>
+
+ <div class="sp" data-sp="data"><button class="back" data-back>‹ <span>Indstillinger</span></button><h2 class="spt">Data og privatliv</h2>
+  <div class="sg"><h3>Backup</h3><div class="sl">
+   <div class="sr"><span class="t">Backup<small>Dine data ligger kun på telefonen</small></span><button class="pill" id="bSave">Gem fil</button><button class="pill" id="bCopy">Kopiér</button></div>
+   <div class="sr"><textarea class="f" id="bTxt" placeholder="Indsæt backup-tekst for at gendanne" style="height:64px;padding:10px;flex:1;min-width:200px"></textarea></div>
+   <div class="sr"><button class="pill" id="bLoad">Gendan fra tekst</button><label class="pill" style="display:flex;align-items:center;cursor:pointer">Gendan fra fil<input type="file" id="bFile" accept=".json,application/json,text/plain" hidden></label><button class="pill" id="sCsv">Kopiér CSV</button></div>
   </div></div>
-  <p class="small" style="text-align:center">Mine penge · version 4</p>
+  <div class="sg"><h3>Privatliv</h3><div class="sl">
+   <div class="sr"><span class="t">Anonym statistik<small>Tæller kun besøg og brugte faner. Ingen navne, beløb eller noter sendes.</small></span><button class="sw" data-sw="track" role="switch" aria-label="Anonym statistik"></button></div>
+  </div></div>
+  <div class="sg"><h3>Farezone</h3><div class="sl">
+   <div class="sr"><span class="t" style="color:var(--pk)">Slet alle data<small>Skriv SLET for at bekræfte</small></span><input class="f" id="delTxt" placeholder="SLET" style="width:90px"><button class="pill" id="delAll" style="color:var(--pk)">Slet</button></div>
+  </div></div>
+ </div>
+
+ <div class="sp" data-sp="om"><button class="back" data-back>‹ <span>Indstillinger</span></button><h2 class="spt">Om appen</h2><div class="sl">
+  <div class="sr"><span class="t">Mine penge<small><span>Version</span> 5</small></span></div>
+  <div class="sr"><span class="t">Din økonomi i lommen<small>Dine data bliver på din egen telefon</small></span></div>
+  <div class="sr"><span class="t">Del appen<small>egonemilvestergaard-web.github.io/Mine-penge</small></span><button class="pill y" id="shareApp">Del</button></div>
+ </div></div>
 </section>
+
 </div>
 <style>
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:rgba(8,8,16,.8);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
@@ -347,17 +410,17 @@ const CM={};const cats=t=>CATS[t].concat(((cfg&&cfg.cats)||{})[t]||[]);function 
 const KINDS={lon:['Lønkonto','#39ff9f'],opsp:['Opsparing','#ffe14d'],budget:['Budgetkonto','#ff3d9a'],andet:['Andet','#a97bff']};
 const $=id=>document.getElementById(id);const $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>{const r=Math.round(n*100)/100;return new Intl.NumberFormat('da-DK',{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2}).format(r)+' kr.'};
+const fmt=n=>{const r=Math.round(n*100)/100;return new Intl.NumberFormat(LOCS[LANG]||'da-DK',{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2}).format(r)+' kr.'};
 const fk=n=>Math.abs(n)>=10000?Math.round(n/1000)+'k':Math.round(n)+'';
 const sg=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
 const pad=n=>String(n).padStart(2,'0');const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const pn=s=>parseFloat(String(s||'').replace(/\s/g,'').replace(/\./g,'').replace(',','.'));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const MN=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+let MN=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const S={tx:LS.get('mp_tx',[]),acc:LS.get('mp_acc',[]),goals:LS.get('mp_goals',[])};
-const DEF={budget:0,sound:true,anim:true,chart:'donut',last:{},bg:'neon',acc:'cy',card:'gradient',zoom:1,tilt:true,vol:1,vib:true,coins:true,confetti:true,splash:true,track:true,hide:false,name:'',start:'hjem',dim:55,blur:0,cats:{out:[],in:[]}};
+const DEF={budget:0,sound:true,anim:true,chart:'donut',last:{},bg:'neon',acc:'cy',card:'gradient',zoom:1,tilt:true,vol:1,vib:true,coins:true,confetti:true,splash:true,track:true,lang:'da',hide:false,name:'',start:'hjem',dim:55,blur:0,cats:{out:[],in:[]}};
 let cfg=Object.assign({},DEF,LS.get('mp_cfg',{}));let bgImg=LS.get('mp_bg','');
 let db=null,Y=new Date().getFullYear(),M=new Date().getMonth(),view='hjem',lastDel=null,tT=0;const shown={};
 
@@ -393,7 +456,7 @@ function countTo(el,from,to){if(RM||!cfg.anim||from===to){el.textContent=fmt(to)
 /* ---- render ---- */
 function txRow(t){const tr=t.type==='tr';const c=tr?['','Overførsel','#22e8ff']:cOf(t.cat);const an=id=>(S.acc.find(a=>a.id===id)||{}).name||'?';
  const sub=tr?esc(an(t.acct))+' → '+esc(an(t.to)):esc(c[1]);const col=t.type==='in'?'g-gr':t.type==='out'?'g-pk':'g-cy';
- return `<button class="tx" data-tx="${esc(t.id)}"><span class="av" style="color:${c[2]};border-color:${c[2]}55;background:${c[2]}18">${tr?'⇄':esc(c[1][0])}</span><span><div class="t">${esc(t.note||c[1])}</div><div class="s">${sub}</div></span><span class="a num ${col}">${t.type==='in'?'+':t.type==='out'?'−':''}${fmt(t.amt)}</span></button>`}
+ return `<button class="tx" data-tx="${esc(t.id)}"><span class="av" style="color:${c[2]};border-color:${c[2]}55;background:${c[2]}18">${tr?'⇄':esc(tx1(c[1])[0])}</span><span><div class="t">${esc(t.note||c[1])}</div><div class="s">${sub}</div></span><span class="a num ${col}">${t.type==='in'?'+':t.type==='out'?'−':''}${fmt(t.amt)}</span></button>`}
 const sortTx=l=>[...l].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
 
 function renderAll(){
@@ -414,7 +477,7 @@ function renderAll(){
  /* poster */
  const q=$('q').value.trim().toLowerCase();const lt=sortTx(mt.filter(t=>!q||(t.note||'').toLowerCase().includes(q)||(t.type==='tr'?'overførsel':cOf(t.cat)[1]).toLowerCase().includes(q)));
  const g={};lt.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));
- $('pList').innerHTML=lt.length?Object.keys(g).map(d=>{const s=g[d].reduce((a,t)=>a+(t.type==='in'?t.amt:t.type==='out'?-t.amt:0),0);return `<div class="dg"><span>${new Date(d+'T12:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})}</span><span class="num">${sg(s)}</span></div>`+g[d].map(txRow).join('')}).join(''):`<div class="empty">${q?'Intet matcher din søgning.':'Ingen posteringer i '+MN[M]+'.'}</div>`;
+ $('pList').innerHTML=lt.length?Object.keys(g).map(d=>{const s=g[d].reduce((a,t)=>a+(t.type==='in'?t.amt:t.type==='out'?-t.amt:0),0);return `<div class="dg"><span>${new Date(d+'T12:00').toLocaleDateString(LOCS[LANG]||'da-DK',{weekday:'long',day:'numeric',month:'long'})}</span><span class="num">${sg(s)}</span></div>`+g[d].map(txRow).join('')}).join(''):`<div class="empty">${q?'Intet matcher din søgning.':'Ingen posteringer i '+MN[M]+'.'}</div>`;
  /* konti */
  $('kTot').textContent=fmt(total());const ac=accsSorted();
  $('kList').innerHTML=ac.length?ac.map(a=>{const k=KINDS[a.kind]||KINDS.andet;const v=bal(a);return `<button class="acc" data-acc="${esc(a.id)}"><span class="ic" style="color:${k[1]};border-color:${k[1]}55;background:${k[1]}18">${esc((a.name||'?')[0])}</span><span><b style="font-size:17px">${esc(a.name)}</b><div class="small">${k[0]}</div></span><b class="num" style="font-size:19px;color:${v<0?'var(--pk)':k[1]};text-shadow:0 0 14px ${k[1]}66">${fmt(v)}</b></button>`}).join(''):`<div class="card empty" style="text-align:center">Ingen konti endnu. Tryk "+ Ny konto".</div>`;
@@ -466,7 +529,7 @@ $('ctype').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{if(view==='stats')charts()},200)});
 
 /* ---- navigation ---- */
-function go(v,silent){if(!$('v-'+v))v='hjem';view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('.nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(!silent){SFX.nav();window.scrollTo(0,0);typeof gc==='function'&&gc('fane-'+v,'Fane: '+v)}if(v==='stats')requestAnimationFrame(charts);if(v==='set')renderSet();try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}}
+function go(v,silent){if(!$('v-'+v))v='hjem';view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('.nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(!silent){SFX.nav();window.scrollTo(0,0);typeof gc==='function'&&gc('fane-'+v,'Fane: '+v)}if(v==='stats')requestAnimationFrame(charts);if(v==='set'){showSub(null);renderSet()}try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)||'hjem',true));
 
 /* ---- mønt-effekt ---- */
@@ -537,7 +600,7 @@ function applyLook(){const b=document.body,r=document.documentElement;b.dataset.
  b.classList.toggle('photo',cfg.bg==='photo'&&!!bgImg);b.classList.toggle('hide',!!cfg.hide);
  r.style.setProperty('--cy',ACC[cfg.acc]||ACC.cy);r.style.setProperty('--dim',(cfg.dim??55)/100);r.style.setProperty('--blur',(cfg.blur||0)+'px');
  try{r.style.zoom=cfg.zoom||1}catch(e){}$('bgPhoto').style.backgroundImage=bgImg?`url(${bgImg})`:'';
- const h=new Date().getHours(),g=h<5?'God nat':h<10?'Godmorgen':h<17?'Hej':h<22?'God aften':'God nat';$('hi').textContent=cfg.name?`${g}, ${cfg.name}`:g;rebuildCM()}
+ const h=new Date().getHours(),g=h<5?'God nat':h<10?'Godmorgen':h<17?'Hej':h<22?'God aften':'God nat';$('hi').textContent=cfg.name?`${g}, ${cfg.name}`:g;rebuildCM();applyLang()}
 function renderSet(){
  $('stName').value=cfg.name||'';$('stStart').value=cfg.start||'hjem';$('stBud').value=cfg.budget?String(cfg.budget).replace('.',','):'';
  $('stDim').value=cfg.dim??55;$('stBlur').value=cfg.blur||0;$('stVol').value=Math.round((cfg.vol||1)*100);
@@ -547,11 +610,24 @@ function renderSet(){
  $$('#v-set [data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(cfg[g.dataset.k])===b.dataset.v)));
  $$('#v-set [data-sw]').forEach(b=>b.setAttribute('aria-checked',!!cfg[b.dataset.sw]));
  const cc=[...(cfg.cats.out||[]).map(c=>[...c,'out']),...(cfg.cats.in||[]).map(c=>[...c,'in'])];
+ const BN={neon:'Neon',aurora:'Nordlys',sunset:'Solnedgang',ocean:'Hav',lava:'Lava',galakse:'Galakse',sort:'Sort',photo:'Dit foto'},CN={gradient:'Farve',glas:'Glas',holo:'Holo'},on=b=>b?'til':'fra';
+ $('smProfil').innerHTML=cfg.name?esc(cfg.name):'<span>Navn og startside</span>';
+ $('smSprog').textContent={da:'Dansk',de:'Deutsch',en:'English'}[cfg.lang||'da'];
+ $('smUds').innerHTML=`<span>${BN[cfg.bg]||'Neon'}</span> · <span>${CN[cfg.card]||'Farve'}</span>`;
+ $('smEff').innerHTML=`<span>Lyd</span> <span>${on(cfg.sound)}</span> · <span>Animationer</span> <span>${on(cfg.anim)}</span>`;
+ $('smPenge').innerHTML=cfg.budget?`<span>Budget</span> ${fmt(cfg.budget)}`:'<span>Intet budget</span>';
+ $('smKat').innerHTML=`${(cfg.cats.out||[]).length+(cfg.cats.in||[]).length} <span>kategorier</span>`;
+ $('smData').innerHTML=`<span>Backup</span> · <span>Statistik</span> <span>${on(cfg.track)}</span>`;
+ $$('#v-set .lang').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===(cfg.lang||'da')));
  $('stCats').innerHTML=cc.length?cc.map(c=>`<button class="chip" data-delcat="${esc(c[0])}" data-ct="${c[3]}" aria-label="Slet ${esc(c[1])}"><i style="background:${esc(c[2])}"></i>${esc(c[1])}<b>×</b></button>`).join(''):'<span class="small">Ingen egne kategorier endnu. Tilføj fx Gaming, Snacks eller Tøjsalg.</span>'}
 function setCfg(k,v){cfg[k]=v;applyLook();saveCfg();renderSet()}
 const sv=$('v-set');
 sv.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
- if(t.dataset.bg){SFX.tap();setCfg('bg',t.dataset.bg)}
+ if(t.dataset.open){SFX.nav();showSub(t.dataset.open);gc('indstilling-'+t.dataset.open,'Indstilling: '+t.dataset.open)}
+ else if(t.hasAttribute('data-back')){SFX.tap();showSub(null);renderSet()}
+ else if(t.dataset.lang){SFX.goal();cfg.lang=t.dataset.lang;applyLook();saveCfg();renderAll();renderSet();toast('Sprog skiftet')}
+ else if(t.id==='shareApp'){const u='https://egonemilvestergaard-web.github.io/Mine-penge/';(navigator.share?navigator.share({title:tx1('Mine penge'),url:u}):navigator.clipboard.writeText(u).then(()=>toast('Link kopieret'))).catch(()=>{})}
+ else if(t.dataset.bg){SFX.tap();setCfg('bg',t.dataset.bg)}
  else if(t.dataset.ac){SFX.tap();setCfg("acc",t.dataset.ac)}
  else if(t.dataset.sw){const k=t.dataset.sw;setCfg(k,!cfg[k]);if(k==='track'){try{cfg.track?localStorage.removeItem('skipgc'):localStorage.setItem('skipgc','t')}catch(e){}}if(k==='sound'&&cfg.sound)SFX.in();else SFX.tap();if(k==='confetti'&&cfg.confetti)confetti()}
  else if(t.dataset.delcat){const ct=t.dataset.ct;cfg.cats={...cfg.cats,[ct]:(cfg.cats[ct]||[]).filter(c=>c[0]!==t.dataset.delcat)};SFX.del();setCfg('cats',cfg.cats);toast('Kategori slettet')}
@@ -583,8 +659,35 @@ const untilt=e=>{const c=e.target.closest&&e.target.closest('.hacc');if(c){c.sty
 document.addEventListener('pointerup',untilt);document.addEventListener('pointerleave',untilt,true);document.addEventListener('pointercancel',untilt);
 $('eyeBtn').onclick=()=>{cfg.hide=!cfg.hide;applyLook();saveCfg();SFX.tap();toast(cfg.hide?'Beløb skjult':'Beløb vises')};
 $('qa').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cur=pn(A.kp)||0,v=Math.round((cur+ +b.dataset.q)*100)/100;A.kp=String(v).replace('.',',');$('err').textContent='';disp();SFX.coin(1)});
+/* ---- sprog ---- */
+const DICT={"Mine penge": ["Mein Geld", "My Money"], "God nat": ["Gute Nacht", "Good night"], "Godmorgen": ["Guten Morgen", "Good morning"], "Hej": ["Hallo", "Hi"], "God aften": ["Guten Abend", "Good evening"], "Skjul beløb": ["Beträge ausblenden", "Hide amounts"], "Indstillinger": ["Einstellungen", "Settings"], "Forrige måned": ["Vorheriger Monat", "Previous month"], "Næste måned": ["Nächster Monat", "Next month"], "Ind": ["Ein", "In"], "Ud": ["Aus", "Out"], "Opret dine konti, så kan du se din saldo her.": ["Erstelle deine Konten, um hier deinen Kontostand zu sehen.", "Create your accounts to see your balance here."], "Opret lønkonto, budgetkonto og opsparing": ["Gehalts-, Budget- und Sparkonto erstellen", "Create salary, budget and savings accounts"], "Modtaget": ["Erhalten", "Received"], "Købt": ["Gekauft", "Bought"], "⇄ Overfør mellem konti": ["⇄ Zwischen Konten überweisen", "⇄ Transfer between accounts"], "Sæt et månedsbudget": ["Monatsbudget festlegen", "Set a monthly budget"], "Så kan du se, hvor meget du må bruge om dagen": ["Dann siehst du, wie viel du pro Tag ausgeben kannst", "Then you can see how much you can spend per day"], "Månedsbudget": ["Monatsbudget", "Monthly budget"], "Posteringer": ["Buchungen", "Transactions"], "Søg fx 365 eller mad": ["Suche z. B. 365 oder Essen", "Search e.g. 365 or food"], "Søg": ["Suchen", "Search"], "Intet matcher din søgning.": ["Nichts passt zu deiner Suche.", "Nothing matches your search."], "Konti": ["Konten", "Accounts"], "Samlet formue": ["Gesamtvermögen", "Total balance"], "Tryk på en konto for at rette saldoen": ["Tippe auf ein Konto, um den Stand zu ändern", "Tap an account to edit its balance"], "Ingen konti endnu. Tryk \"+ Ny konto\".": ["Noch keine Konten. Tippe auf „+ Neues Konto“.", "No accounts yet. Tap \"+ New account\"."], "+ Ny konto": ["+ Neues Konto", "+ New account"], "Sparemål": ["Sparziele", "Savings goals"], "Ingen sparemål endnu. Spar op til fx kørekort, en rejse eller nyt tøj.": ["Noch keine Sparziele. Spare z. B. für den Führerschein, eine Reise oder neue Kleidung.", "No savings goals yet. Save up for e.g. a driving licence, a trip or new clothes."], "+ Nyt sparemål": ["+ Neues Sparziel", "+ New savings goal"], "+ Læg til": ["+ Einzahlen", "+ Add"], "Ret": ["Bearbeiten", "Edit"], "Grafer": ["Grafiken", "Charts"], "Diagramtype": ["Diagrammtyp", "Chart type"], "Cirkel": ["Kreis", "Pie"], "Søjler": ["Balken", "Bars"], "Linje": ["Linie", "Line"], "Hvor gik pengene hen?": ["Wohin ging das Geld?", "Where did the money go?"], "Forbrug gennem måneden": ["Ausgaben im Monat", "Spending through the month"], "Forbrug pr. dag": ["Ausgaben pro Tag", "Spending per day"], "Forbrug pr. uge": ["Ausgaben pro Woche", "Spending per week"], "Samlet forbrug gennem måneden": ["Gesamtausgaben im Monat", "Total spending through the month"], "Ind og ud de sidste 6 måneder": ["Ein und aus der letzten 6 Monate", "In and out over the last 6 months"], "Hvor kom pengene fra?": ["Woher kam das Geld?", "Where did the money come from?"], "Ud pr. dag": ["Aus pro Tag", "Out per day"], "Sparet": ["Gespart", "Saved"], "Intet endnu i denne måned.": ["Noch nichts in diesem Monat.", "Nothing yet this month."], "Brugt": ["Ausgegeben", "Spent"], "Fået": ["Erhalten", "Received"], "Ugeforbrug": ["Wochenausgaben", "Weekly spending"], "6 måneder": ["6 Monate", "6 months"], "Ind (6 mdr.)": ["Ein (6 Mon.)", "In (6 mo.)"], "Ud (6 mdr.)": ["Aus (6 Mon.)", "Out (6 mo.)"], "Hjem": ["Start", "Home"], "Poster": ["Buchungen", "Entries"], "Mål": ["Ziele", "Goals"], "Mere": ["Mehr", "More"], "Profil": ["Profil", "Profile"], "Sprog": ["Sprache", "Language"], "Dit navn": ["Dein Name", "Your name"], "Til hilsenen på forsiden": ["Für die Begrüßung auf der Startseite", "For the greeting on the home screen"], "Navn": ["Name", "Name"], "Navn og startside": ["Name und Startseite", "Name and start page"], "Startside": ["Startseite", "Start page"], "Siden appen åbner på": ["Die Seite, auf der die App öffnet", "The page the app opens on"], "Hele appen skifter sprog med det samme.": ["Die ganze App wechselt sofort die Sprache.", "The whole app switches language right away."], "Baggrund": ["Hintergrund", "Background"], "Neon": ["Neon", "Neon"], "Nordlys": ["Polarlicht", "Aurora"], "Solnedgang": ["Sonnenuntergang", "Sunset"], "Hav": ["Ozean", "Ocean"], "Lava": ["Lava", "Lava"], "Galakse": ["Galaxie", "Galaxy"], "Sort": ["Schwarz", "Black"], "Dit foto": ["Dein Foto", "Your photo"], "Eget billede": ["Eigenes Bild", "Own picture"], "Vælg et foto fra din telefon": ["Wähle ein Foto von deinem Handy", "Pick a photo from your phone"], "Vælg foto": ["Foto wählen", "Choose photo"], "Mørkhed": ["Dunkelheit", "Darkness"], "Gør teksten lettere at læse": ["Macht den Text leichter lesbar", "Makes the text easier to read"], "Sløring": ["Unschärfe", "Blur"], "Appens udseende": ["Aussehen der App", "App appearance"], "Farver og kort": ["Farben und Karten", "Colours and cards"], "Tekst": ["Text", "Text"], "Accentfarve": ["Akzentfarbe", "Accent colour"], "Kontokort": ["Kontokarten", "Account cards"], "Farve": ["Farbe", "Colour"], "Glas": ["Glas", "Glass"], "Holo": ["Holo", "Holo"], "Tekststørrelse": ["Textgröße", "Text size"], "3D-kort": ["3D-Karten", "3D cards"], "Kortene vipper, når du rører dem": ["Die Karten kippen, wenn du sie berührst", "Cards tilt when you touch them"], "Effekter og lyd": ["Effekte und Ton", "Effects and sound"], "Lyd": ["Ton", "Sound"], "Lydeffekter": ["Soundeffekte", "Sound effects"], "Lydstyrke": ["Lautstärke", "Volume"], "Vibration": ["Vibration", "Vibration"], "Virker på Android": ["Funktioniert auf Android", "Works on Android"], "Animationer": ["Animationen", "Animations"], "Mønt-regn": ["Münzregen", "Coin rain"], "Mønter flyver ind og ud af kontoen": ["Münzen fliegen ins und aus dem Konto", "Coins fly in and out of the account"], "Konfetti": ["Konfetti", "Confetti"], "Når du når et sparemål": ["Wenn du ein Sparziel erreichst", "When you reach a savings goal"], "Startanimation": ["Startanimation", "Start animation"], "til": ["an", "on"], "fra": ["aus", "off"], "Penge og budget": ["Geld und Budget", "Money and budget"], "Intet budget": ["Kein Budget", "No budget"], "Budget": ["Budget", "Budget"], "Til udgifter": ["Für Ausgaben", "For spending"], "fx 3.000": ["z. B. 3.000", "e.g. 3,000"], "Også med øjet på forsiden": ["Auch mit dem Auge auf der Startseite", "Also with the eye on the home screen"], "Egne kategorier": ["Eigene Kategorien", "Custom categories"], "kategorier": ["Kategorien", "categories"], "Ingen egne kategorier endnu. Tilføj fx Gaming, Snacks eller Tøjsalg.": ["Noch keine eigenen Kategorien. Füge z. B. Gaming, Snacks oder Kleiderverkauf hinzu.", "No custom categories yet. Add e.g. Gaming, Snacks or Clothes sales."], "Tryk på en kategori for at slette den.": ["Tippe auf eine Kategorie, um sie zu löschen.", "Tap a category to delete it."], "Navn, fx Gaming": ["Name, z. B. Gaming", "Name, e.g. Gaming"], "Udgift": ["Ausgabe", "Expense"], "Indtægt": ["Einnahme", "Income"], "Tilføj": ["Hinzufügen", "Add"], "Data og privatliv": ["Daten und Datenschutz", "Data and privacy"], "Privatliv": ["Datenschutz", "Privacy"], "Farezone": ["Gefahrenzone", "Danger zone"], "Backup": ["Backup", "Backup"], "Statistik": ["Statistik", "Statistics"], "Dine data ligger kun på telefonen": ["Deine Daten liegen nur auf dem Handy", "Your data stays on this phone"], "Gem fil": ["Datei speichern", "Save file"], "Kopiér": ["Kopieren", "Copy"], "Indsæt backup-tekst for at gendanne": ["Backup-Text zum Wiederherstellen einfügen", "Paste backup text to restore"], "Gendan fra tekst": ["Aus Text wiederherstellen", "Restore from text"], "Gendan fra fil": ["Aus Datei wiederherstellen", "Restore from file"], "Kopiér CSV": ["CSV kopieren", "Copy CSV"], "Anonym statistik": ["Anonyme Statistik", "Anonymous statistics"], "Tæller kun besøg og brugte faner. Ingen navne, beløb eller noter sendes.": ["Zählt nur Besuche und genutzte Tabs. Keine Namen, Beträge oder Notizen werden gesendet.", "Only counts visits and tabs used. No names, amounts or notes are sent."], "Slet alle data": ["Alle Daten löschen", "Delete all data"], "Skriv SLET for at bekræfte": ["Gib SLET ein, um zu bestätigen", "Type SLET to confirm"], "Slet": ["Löschen", "Delete"], "Om appen": ["Über die App", "About the app"], "Version": ["Version", "Version"], "Din økonomi i lommen": ["Deine Finanzen in der Tasche", "Your money in your pocket"], "Dine data bliver på din egen telefon": ["Deine Daten bleiben auf deinem eigenen Handy", "Your data stays on your own phone"], "Del appen": ["App teilen", "Share the app"], "Del": ["Teilen", "Share"], "Link kopieret": ["Link kopiert", "Link copied"], "Ny postering": ["Neue Buchung", "New entry"], "Overfør": ["Überweisen", "Transfer"], "Slet tal": ["Ziffer löschen", "Delete digit"], "+ Note og dato": ["+ Notiz und Datum", "+ Note and date"], "Note (fx 365, frokost)": ["Notiz (z. B. 365, Mittagessen)", "Note (e.g. 365, lunch)"], "Note": ["Notiz", "Note"], "Dato": ["Datum", "Date"], "Annuller": ["Abbrechen", "Cancel"], "Rediger": ["Bearbeiten", "Edit"], "Fortryd": ["Rückgängig", "Undo"], "Gem": ["Speichern", "Save"], "Gem ændring": ["Änderung speichern", "Save change"], "Tilføj køb": ["Kauf hinzufügen", "Add purchase"], "Tilføj indtægt": ["Einnahme hinzufügen", "Add income"], "Fra": ["Von", "From"], "Til": ["An", "To"], "Opret mindst to konti under Konti for at overføre.": ["Erstelle mindestens zwei Konten unter Konten, um zu überweisen.", "Create at least two accounts under Accounts to transfer."], "Tast et beløb først": ["Gib zuerst einen Betrag ein", "Enter an amount first"], "Opret to konti først": ["Erstelle zuerst zwei Konten", "Create two accounts first"], "Ret konto": ["Konto bearbeiten", "Edit account"], "Ny konto": ["Neues Konto", "New account"], "Type": ["Typ", "Type"], "Saldo lige nu (kr.)": ["Aktueller Stand (kr.)", "Balance right now (kr.)"], "fx Lønkonto": ["z. B. Gehaltskonto", "e.g. Salary account"], "fx 2.450": ["z. B. 2.450", "e.g. 2,450"], "Skriv det beløb, der står i din netbank. Køb og indtægter, du taster ind herefter, bliver automatisk trukket fra eller lagt til. Lønkonto og budgetkonto vises på forsiden.": ["Gib den Betrag aus deinem Online-Banking ein. Käufe und Einnahmen, die du danach einträgst, werden automatisch abgezogen oder addiert. Gehalts- und Budgetkonto werden auf der Startseite angezeigt.", "Enter the amount shown in your online bank. Purchases and income you enter afterwards are subtracted or added automatically. Salary and budget accounts are shown on the home screen."], "Lønkonto": ["Gehaltskonto", "Salary account"], "Opsparing": ["Sparkonto", "Savings"], "Budgetkonto": ["Budgetkonto", "Budget account"], "Andet": ["Sonstiges", "Other"], "Ret sparemål": ["Sparziel bearbeiten", "Edit savings goal"], "Nyt sparemål": ["Neues Sparziel", "New savings goal"], "Hvad sparer du op til?": ["Wofür sparst du?", "What are you saving for?"], "fx Kørekort": ["z. B. Führerschein", "e.g. Driving licence"], "Mål (kr.)": ["Ziel (kr.)", "Goal (kr.)"], "fx 15.000": ["z. B. 15.000", "e.g. 15,000"], "Allerede sparet (kr.)": ["Schon gespart (kr.)", "Already saved (kr.)"], "Beløb (kr.)": ["Betrag (kr.)", "Amount (kr.)"], "fx 200": ["z. B. 200", "e.g. 200"], "Tip: Flytter du pengene til din opsparing, kan du også lave en overførsel på forsiden.": ["Tipp: Wenn du das Geld aufs Sparkonto legst, kannst du auch auf der Startseite überweisen.", "Tip: If you move the money to savings, you can also make a transfer on the home screen."], "Mad": ["Essen", "Food"], "Transport": ["Transport", "Transport"], "Tøj": ["Kleidung", "Clothes"], "Fritid": ["Freizeit", "Leisure"], "Abonnementer": ["Abos", "Subscriptions"], "Træning": ["Training", "Training"], "Løn": ["Gehalt", "Salary"], "Salg": ["Verkauf", "Sales"], "Gave": ["Geschenk", "Gift"], "Overførsel": ["Überweisung", "Transfer"], "Køb tilføjet": ["Kauf hinzugefügt", "Purchase added"], "Indtægt tilføjet": ["Einnahme hinzugefügt", "Income added"], "Overført": ["Überwiesen", "Transferred"], "Ændring gemt": ["Änderung gespeichert", "Change saved"], "Postering slettet": ["Buchung gelöscht", "Entry deleted"], "Konto gemt": ["Konto gespeichert", "Account saved"], "Konto slettet": ["Konto gelöscht", "Account deleted"], "Sparemål gemt": ["Sparziel gespeichert", "Goal saved"], "Sparemål slettet": ["Sparziel gelöscht", "Goal deleted"], "Lagt til målet": ["Zum Ziel hinzugefügt", "Added to goal"], "Mål nået! Godt gået": ["Ziel erreicht! Gut gemacht", "Goal reached! Well done"], "Giv kontoen et navn": ["Gib dem Konto einen Namen", "Give the account a name"], "Skriv saldoen som et tal": ["Gib den Stand als Zahl ein", "Enter the balance as a number"], "Giv målet et navn": ["Gib dem Ziel einen Namen", "Give the goal a name"], "Skriv et mål større end 0": ["Gib ein Ziel größer als 0 ein", "Enter a goal above 0"], "Skriv et beløb": ["Gib einen Betrag ein", "Enter an amount"], "Konti oprettet – tryk på et kort for at skrive saldoen": ["Konten erstellt – tippe auf eine Karte, um den Stand einzugeben", "Accounts created – tap a card to enter the balance"], "Gemt på denne enhed – ikke online": ["Auf diesem Gerät gespeichert – nicht online", "Saved on this device – not online"], "Backup gemt": ["Backup gespeichert", "Backup saved"], "Backup kopieret – gem den i Noter": ["Backup kopiert – speichere es in Notizen", "Backup copied – save it in Notes"], "Markér og kopiér teksten": ["Markiere und kopiere den Text", "Select and copy the text"], "Kunne ikke gemme – brug Kopiér": ["Speichern fehlgeschlagen – nutze Kopieren", "Could not save – use Copy"], "Indsæt backup-teksten først": ["Füge zuerst den Backup-Text ein", "Paste the backup text first"], "Backup gendannet": ["Backup wiederhergestellt", "Backup restored"], "Det ligner ikke en backup fra Mine penge": ["Das sieht nicht wie ein Backup dieser App aus", "That doesn't look like a backup from this app"], "CSV kopieret": ["CSV kopiert", "CSV copied"], "Kunne ikke kopiere": ["Kopieren fehlgeschlagen", "Could not copy"], "Kategori slettet": ["Kategorie gelöscht", "Category deleted"], "Kategori tilføjet": ["Kategorie hinzugefügt", "Category added"], "Skriv et navn": ["Gib einen Namen ein", "Enter a name"], "Skriv SLET først": ["Gib zuerst SLET ein", "Type SLET first"], "Alle data slettet": ["Alle Daten gelöscht", "All data deleted"], "Budget gemt": ["Budget gespeichert", "Budget saved"], "Baggrund sat": ["Hintergrund gesetzt", "Background set"], "Billedet er for stort": ["Das Bild ist zu groß", "The picture is too large"], "Kunne ikke læse billedet": ["Bild konnte nicht gelesen werden", "Could not read the picture"], "Beløb skjult": ["Beträge ausgeblendet", "Amounts hidden"], "Beløb vises": ["Beträge sichtbar", "Amounts shown"], "Gemt": ["Gespeichert", "Saved"], "Sprog skiftet": ["Sprache geändert", "Language changed"]};
+const MONTHS={da:['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'],de:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const LOCS={da:'da-DK',de:'de-DE',en:'en-GB'};
+const PAT=[
+ [/^(Overskud|Underskud) i (.+)$/,(m,l)=>(l==='de'?(m[1]==='Overskud'?'Überschuss':'Defizit')+' im ':(m[1]==='Overskud'?'Surplus':'Deficit')+' in ')+m[2]],
+ [/^Ingen posteringer i (.+)\.$/,(m,l)=>l==='de'?`Keine Buchungen im ${m[1]}.`:`No entries in ${m[1]}.`],
+ [/^(.+) af (.+) · Nået!$/,(m,l)=>l==='de'?`${m[1]} von ${m[2]} · Erreicht!`:`${m[1]} of ${m[2]} · Reached!`],
+ [/^(.+) af (.+) · (.+) mangler$/,(m,l)=>l==='de'?`${m[1]} von ${m[2]} · noch ${m[3]}`:`${m[1]} of ${m[2]} · ${m[3]} to go`],
+ [/^(.+kr\.) af (.+kr\.)$/,(m,l)=>`${m[1]} ${l==='de'?'von':'of'} ${m[2]}`],
+ [/^Du er (.+) over budgettet\.$/,(m,l)=>l==='de'?`Du liegst ${m[1]} über dem Budget.`:`You are ${m[1]} over budget.`],
+ [/^(.+) tilbage · ca\. (.+) om dagen resten af måneden$/,(m,l)=>l==='de'?`${m[1]} übrig · ca. ${m[2]} pro Tag bis Monatsende`:`${m[1]} left · about ${m[2]} per day for the rest of the month`],
+ [/^(.+) tilbage af budgettet$/,(m,l)=>l==='de'?`${m[1]} vom Budget übrig`:`${m[1]} of the budget left`],
+ [/^Du har brugt (\d+)% (mere|mindre) end i (.+) \((.+)\)\.$/,(m,l)=>l==='de'?`Du hast ${m[1]}% ${m[2]==='mere'?'mehr':'weniger'} ausgegeben als im ${m[3]} (${m[4]}).`:`You spent ${m[1]}% ${m[2]==='mere'?'more':'less'} than in ${m[3]} (${m[4]}).`],
+ [/^Ingen udgifter i (.+) at sammenligne med\.$/,(m,l)=>l==='de'?`Keine Ausgaben im ${m[1]} zum Vergleich.`:`No spending in ${m[1]} to compare with.`],
+ [/^Læg til: (.+)$/,(m,l)=>(l==='de'?'Einzahlen: ':'Add to: ')+m[1]],
+ [/^(God nat|Godmorgen|Hej|God aften), (.+)$/,m=>tx1(m[1])+', '+m[2]]];
+let LANG='da';
+function tx1(s){if(LANG==='da')return s;const k=DICT[s];if(k)return k[LANG==='de'?0:1];for(const[re,f]of PAT){const m=s.match(re);if(m)return f(m,LANG)}return s}
+const TR=new WeakMap(),AT=['placeholder','aria-label'];
+function trText(n){const p=n.parentNode;if(!p||p.nodeName==='SCRIPT'||p.nodeName==='STYLE'||p.nodeName==='TEXTAREA')return;const cur=n.nodeValue,r=TR.get(n),src=(r&&cur===r.out)?r.src:cur;if(!src.trim())return;const m=src.match(/^(\s*)([\s\S]*?)(\s*)$/),out=m[1]+tx1(m[2])+m[3];TR.set(n,{src,out});if(out!==cur)n.nodeValue=out}
+function trAttr(el,a){const cur=el.getAttribute(a);if(cur==null)return;const rec=TR.get(el)||{},r=rec[a],src=(r&&cur===r.out)?r.src:cur,out=tx1(src);rec[a]={src,out};TR.set(el,rec);if(out!==cur)el.setAttribute(a,out)}
+function trTree(n){if(n.nodeType===3)return trText(n);if(n.nodeType!==1||n.nodeName==='SCRIPT'||n.nodeName==='STYLE')return;for(const a of AT)if(n.hasAttribute(a))trAttr(n,a);for(const c of n.childNodes)trTree(c)}
+function applyLang(){LANG=cfg.lang||'da';MN=MONTHS[LANG];document.documentElement.lang=LANG;document.title=tx1('Mine penge');trTree(document.body)}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAttr(m.target,m.attributeName);else m.addedNodes.forEach(trTree)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
+/* ---- indstillinger: menu ---- */
+function showSub(k){$('setMenu').classList.toggle('off',!!k);$$('#v-set .sp').forEach(e=>e.classList.toggle('on',e.dataset.sp===k));window.scrollTo(0,0)}
 /* ---- klik + ripple ---- */
-document.addEventListener('pointerdown',e=>{if(RM||!cfg.anim)return;const b=e.target.closest('.bigbtn,.save,.keys button,.chip,.pill,.hacc,.acc,.trb,.nav button,.seg button,.ctype button,.tx');if(!b)return;b.classList.add('rp');const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
+document.addEventListener('pointerdown',e=>{if(RM||!cfg.anim)return;const b=e.target.closest('.mrow,.lang,.bigbtn,.save,.keys button,.chip,.pill,.hacc,.acc,.trb,.nav button,.seg button,.ctype button,.tx');if(!b)return;b.classList.add('rp');const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-add],[data-go],[data-m],[data-tx],[data-acc],[data-gadd],[data-gedit],#setBtn,#budSet,#newAcc,#newGoal,#seedAcc');if(!t)return;
  if(t.dataset.add)openAdd(t.dataset.add);
  else if(t.dataset.go)go(t.dataset.go);
